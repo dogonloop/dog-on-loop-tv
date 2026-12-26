@@ -1,0 +1,37 @@
+# Only what is listed here goes to GitHub. Everything else in this folder stays on this computer.
+/*
+!/.gitignore
+!/.github/
+!/README.md
+!/LICENSE
+!/CREDITS.md
+!/package.json
+!/release.py
+!/api-check.py
+!/get-walls.py
+!/tv-app/
+!/phone-app/
+!/installer/
+!/install-anywhere/
+!/logo/
+
+# never: keys, built apps, downloads
+*.keystore
+*.jks
+*.key
+*.pem
+*.idsig
+*.apk
+*.zip
+*.log
+__pycache__/
+build/
+build-assets/
+libs/
+/tv-app/assets/phone.txt
+# the pictures have a project of their own: python get-walls.py
+/tv-app/assets/walls/
+/tv-app/assets/thumbs/
+/tv-app/assets/depth/
+# not used yet
+/installer/app/room.jpg

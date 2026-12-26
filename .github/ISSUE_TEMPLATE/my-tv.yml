@@ -1,0 +1,19 @@
+name: It works (or doesn't) on my TV
+description: The most useful thing you can tell us
+title: "[TV] "
+labels: [tv]
+body:
+  - type: input
+    id: tv
+    attributes: { label: Which TV, stick or box?, placeholder: "Sony KD-55XH9096, Xiaomi Mi Box S, ..." }
+    validations: { required: true }
+  - type: input
+    id: android
+    attributes: { label: Android version, placeholder: "On the TV: Settings, About" }
+  - type: dropdown
+    id: way
+    attributes: { label: How did you install it?, options: [Phone app, Windows, An AI assistant, "npx, any computer", USB stick or the TV alone, By hand with adb] }
+  - type: textarea
+    id: what
+    attributes: { label: How did it go?, description: "What worked, what didn't, and what the TV or the installer said." }
+    validations: { required: true }

@@ -1,0 +1,2 @@
+// Where the player is on the page, so it can be started like with a finger.
+(function () { var b = null, a = 0; document.querySelectorAll('video,iframe,[class*=player],[id*=player]').forEach(function (e) { var r = e.getBoundingClientRect(), s = r.width * r.height; if (r.width > innerWidth * .4 && r.height > 90 && r.height < innerHeight * 1.2 && s > a) { a = s; b = e; } }); if (!b) return ''; b.scrollIntoView({block: 'center'}); var r = b.getBoundingClientRect(); return (r.left + r.width / 2) / innerWidth + ' ' + (r.top + r.height / 2) / innerHeight; })()

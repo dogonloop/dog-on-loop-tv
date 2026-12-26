@@ -1,0 +1,21 @@
+Focus sounds
+============
+The recordings come from the open source project Moodist (https://github.com/remvze/moodist, folder public/sounds).
+Its README states that these third party sounds are licensed under either
+  - the Pixabay Content License (https://pixabay.com/service/license-summary/) or
+  - CC0 (https://creativecommons.org/publicdomain/zero/1.0/).
+Moodist does not say which of the two applies to each single file. Both allow use and editing without credit.
+All of them were trimmed, filtered, levelled and turned into seamless loops.
+
+rain.ogg     rain/light-rain.mp3 + rain/rain-on-leaves.mp3
+thunder.ogg  rain/light-rain.mp3 + rain/thunder.mp3
+waves.ogg    nature/waves.mp3
+fire.ogg     nature/campfire.mp3
+night.ogg    animals/crickets.mp3 + places/night-village.mp3
+cafe.ogg     places/cafe.mp3
+
+Made for this app from scratch (computer generated, no samples):
+brown.ogg    brown noise
+drift.ogg    slow ambient pads in D major
+lofi.ogg     lofi beat at 74 bpm in C major
+res/raw/open.ogg, tick.ogg, drop.ogg, win.ogg   interface sounds

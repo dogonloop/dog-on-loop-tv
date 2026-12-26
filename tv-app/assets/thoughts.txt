@@ -1,0 +1,205 @@
+The soul becomes dyed with the colour of its thoughts.|Marcus Aurelius|mind
+The impediment to action advances action. What stands in the way becomes the way.|Marcus Aurelius|mind
+If it is not right, do not do it; if it is not true, do not say it.|Marcus Aurelius|mind
+Look within. Within is the fountain of good, and it will ever bubble up, if you will ever dig.|Marcus Aurelius|mind
+Nowhere can a man find a quieter or more untroubled retreat than in his own soul.|Marcus Aurelius|mind
+The best way of avenging yourself is not to become like the wrongdoer.|Marcus Aurelius|mind
+No longer talk at all about the kind of man that a good man ought to be, but be such.|Marcus Aurelius|mind
+Confine yourself to the present.|Marcus Aurelius|mind
+We suffer more often in imagination than in reality.|Seneca|mind
+It is not that we have a short space of time, but that we waste much of it.|Seneca|mind
+While we are postponing, life speeds by.|Seneca|mind
+If one does not know to which port one is sailing, no wind is favourable.|Seneca|mind
+It is not because things are difficult that we do not dare, but because we do not dare, things are difficult.|Seneca|mind
+Men are disturbed, not by things, but by the principles and notions which they form concerning things.|Epictetus|mind
+First say to yourself what you would be; and then do what you have to do.|Epictetus|mind
+No great thing is created suddenly, any more than a bunch of grapes or a fig.|Epictetus|mind
+If you would be a good reader, read; if a writer, write.|Epictetus|mind
+A journey of a thousand miles starts with a single step.|Lao Tzu|mind
+He who knows other men is discerning; he who knows himself is intelligent.|Lao Tzu|mind
+He who overcomes others is strong; he who overcomes himself is mighty.|Lao Tzu|mind
+He who is satisfied with his lot is rich.|Lao Tzu|mind
+The softest thing in the world dashes against and overcomes the hardest.|Lao Tzu|mind
+Learning without thought is labour lost; thought without learning is perilous.|Confucius|mind
+Let right deeds be thy motive, not the fruit which comes from them.|Bhagavad Gita|mind
+Steadfast a lamp burns sheltered from the wind; such is the likeness of the Yogi's mind.|Bhagavad Gita|mind
+Drop by drop is the water pot filled.|The Dhammapada|mind
+Better than a thousand hollow words is one word that brings peace.|The Dhammapada|mind
+To study the Buddha way is to study oneself. To study oneself is to forget oneself.|Dōgen|mind
+Today is victory over yourself of yesterday; tomorrow is your victory over lesser men.|Miyamoto Musashi|mind
+From one thing, know ten thousand things.|Miyamoto Musashi|mind
+In the beginner's mind there are many possibilities, in the expert's there are few.|Shunryu Suzuki|mind
+Life must be understood backwards. But they forget the other proposition, that it must be lived forwards.|Søren Kierkegaard|mind
+Purity of heart is to will one thing.|Søren Kierkegaard|mind
+If we have our own why in life, we shall get along with almost any how.|Friedrich Nietzsche|mind
+One must still have chaos in one, to give birth to a dancing star.|Friedrich Nietzsche|mind
+You shall become the person you are.|Friedrich Nietzsche|mind
+Without music, life would be a mistake.|Friedrich Nietzsche|mind
+Only those thoughts that come by walking have any value.|Friedrich Nietzsche|mind
+In the middle of winter I at last discovered that there was in me an invincible summer.|Albert Camus|mind
+The struggle itself toward the heights is enough to fill a man's heart.|Albert Camus|mind
+Real generosity toward the future consists in giving all to the present.|Albert Camus|mind
+My experience is what I agree to attend to.|William James|mind
+The art of being wise is the art of knowing what to overlook.|William James|mind
+Genius, in truth, means little more than the faculty of perceiving in an unhabitual way.|William James|mind
+When we are no longer able to change a situation ... we are challenged to change ourselves.|Viktor Frankl|mind
+The curious paradox is that when I accept myself just as I am, then I can change.|Carl Rogers|mind
+The good life is a process, not a state of being. It is a direction, not a destination.|Carl Rogers|mind
+Who looks outside dreams; who looks inside awakes.|Carl Jung|mind
+One does not become enlightened by imagining figures of light, but by making the darkness conscious.|Carl Jung|mind
+What a man can be, he must be.|Abraham Maslow|mind
+Nothing in life is as important as you think it is, while you are thinking about it.|Daniel Kahneman|mind
+Attention is the rarest and purest form of generosity.|Simone Weil|mind
+The heart has its reasons, which reason does not know.|Blaise Pascal|mind
+The greatest thing in the world is to know how to belong to oneself.|Michel de Montaigne|mind
+All things excellent are as difficult as they are rare.|Baruch Spinoza|mind
+Be patient toward all that is unsolved in your heart and try to love the questions themselves.|Rainer Maria Rilke|mind
+Nothing great was ever achieved without enthusiasm.|Ralph Waldo Emerson|mind
+Trust thyself: every heart vibrates to that iron string.|Ralph Waldo Emerson|mind
+Things do not change; we change.|Henry David Thoreau|mind
+Never be afraid of the moments, thus sings the voice of the everlasting.|Rabindranath Tagore|mind
+Love is the extremely difficult realisation that something other than oneself is real.|Iris Murdoch|mind
+The good life is one inspired by love and guided by knowledge.|Bertrand Russell|mind
+Simplicity is prerequisite for reliability.|Edsger Dijkstra|code
+Program testing can be used to show the presence of bugs, but never to show their absence!|Edsger Dijkstra|code
+The competent programmer is fully aware of the strictly limited size of his own skull.|Edsger Dijkstra|code
+Premature optimization is the root of all evil.|Donald Knuth|code
+Beware of bugs in the above code; I have only proved it correct, not tried it.|Donald Knuth|code
+Programs must be written for people to read, and only incidentally for machines to execute.|Abelson and Sussman|code
+Controlling complexity is the essence of computer programming.|Kernighan and Plauger|code
+Everyone knows that debugging is twice as hard as writing a program in the first place.|Kernighan and Plauger|code
+Simplicity does not precede complexity, but follows it.|Alan Perlis|code
+There are two ways to write error-free programs; only the third one works.|Alan Perlis|code
+A language that doesn't affect the way you think about programming, is not worth knowing.|Alan Perlis|code
+Humans are allergic to change. They love to say, "We've always done it this way." I try to fight that.|Grace Hopper|code
+I've always been more interested in the future than in the past.|Grace Hopper|code
+Talk is cheap. Show me the code.|Linus Torvalds|code
+Bad programmers worry about the code. Good programmers worry about data structures and their relationships.|Linus Torvalds|code
+Adding manpower to a late software project makes it later.|Fred Brooks|code
+The programmer, like the poet, works only slightly removed from pure thought-stuff.|Fred Brooks|code
+I'm not a great programmer; I'm just a good programmer with great habits.|Kent Beck|code
+Any fool can write code that a computer can understand. Good programmers write code that humans can understand.|Martin Fowler|code
+The price of reliability is the pursuit of the utmost simplicity.|Tony Hoare|code
+One of my most productive days was throwing away 1,000 lines of code.|Ken Thompson|code
+Fancy algorithms are slow when n is small, and n is usually small.|Rob Pike|code
+Now is better than never.|Tim Peters, The Zen of Python|code
+The best way to predict the future is to invent it.|Alan Kay|code
+We can only see a short distance ahead, but we can see plenty there that needs to be done.|Alan Turing|code
+I never give up. I never go back on my word. That's my ninja way!|Naruto Uzumaki, Naruto|story
+When a person has something precious that they want to protect, then they become genuinely strong.|Haku, Naruto|story
+You have the gift of perseverance, and that's what makes you a genius too.|Might Guy, Naruto|story
+Those who break the rules are scum, that's true. But those who abandon their friends are worse than scum!|Kakashi Hatake, Naruto|story
+Throughout heaven and earth, I alone am the honored one.|Satoru Gojo, Jujutsu Kaisen|story
+Nah, I'd win.|Satoru Gojo, Jujutsu Kaisen|story
+Someone who can't sacrifice anything, can't ever change anything.|Armin Arlert, Attack on Titan|story
+Walk on your own. Move forward. You've got a good strong pair of legs, Rose. You should get up and use them.|Edward Elric, Fullmetal Alchemist|story
+Nothing's perfect, the world's not perfect, but it's there for us, trying the best it can.|Roy Mustang, Fullmetal Alchemist|story
+I have no enemies.|Thorfinn, Vinland Saga|story
+A true warrior needs no sword.|Thors, Vinland Saga|story
+I'm gonna be King of the Pirates!|Monkey D. Luffy, One Piece|story
+It's what Himmel the Hero would have done.|Frieren, Frieren: Beyond Journey's End|story
+Whatever happens, happens.|Spike Spiegel, Cowboy Bebop|story
+Water can take any form. It drifts without effort one moment then pounds down in a torrent the very next.|Spike Spiegel, Cowboy Bebop|story
+You're gonna carry that weight.|Cowboy Bebop|story
+When you're scared, it's all the more reason to move forward!|Kittan, Gurren Lagann|story
+Believe in the you who believes in yourself.|Kamina, Gurren Lagann|story
+Never afraid of what the future holds, never regretful of the present.|Simon, Gurren Lagann|story
+To see with eyes unclouded by hate.|Ashitaka, Princess Mononoke|story
+Airplanes are beautiful dreams. Engineers turn dreams into reality.|Caproni, The Wind Rises|story
+Your effort to remain what you are is what limits you.|Puppet Master, Ghost in the Shell|story
+Things that are more important than what you're hunting for could be right there by the side of the road.|Ging Freecss, Hunter x Hunter|story
+If you keep your vision clear you always find the future.|Rem, Trigun|story
+Set your heart ablaze.|Kyojuro Rengoku, Demon Slayer|story
+It is our choices, Harry, that show what we truly are, far more than our abilities.|Albus Dumbledore, Harry Potter and the Chamber of Secrets|story
+It does not do to dwell on dreams and forget to live.|Albus Dumbledore, Harry Potter and the Philosopher's Stone|story
+Fear of a name increases fear of the thing itself.|Albus Dumbledore, Harry Potter and the Philosopher's Stone|story
+Happiness can be found even in the darkest of times, if one only remembers to turn on the light.|Albus Dumbledore, Harry Potter and the Prisoner of Azkaban|story
+I solemnly swear that I am up to no good.|George Weasley, Harry Potter and the Prisoner of Azkaban|story
+I am not worried, Harry. I am with you.|Albus Dumbledore, Harry Potter and the Half-Blood Prince|story
+I can do this all day.|Steve Rogers, Captain America: The First Avenger|story
+A thing isn't beautiful because it lasts.|Vision, Avengers: Age of Ultron|story
+Part of the journey is the end.|Tony Stark, Avengers: Endgame|story
+With great power comes great responsibility.|Uncle Ben, Spider-Man|story
+It's a leap of faith. That's all it is, Miles. A leap of faith.|Peter B. Parker, Spider-Man: Into the Spider-Verse|story
+In times of crisis, the wise build bridges, while the foolish build barriers.|T'Challa, Black Panther|story
+Asgard's not a place, it's a people.|Thor, Thor: Ragnarok|story
+There's no such thing as a painless lesson.|Edward Elric, Fullmetal Alchemist: Brotherhood|story
+Flying used to be fun until I started doing it for a living.|Kiki, Kiki's Delivery Service|story
+A heart is a heavy burden.|Sophie, Howl's Moving Castle|story
+You cannot alter your fate, my prince. However, you can rise to meet it if you choose.|The wise woman, Princess Mononoke|story
+Science isn't about why, it's about why not.|Cave Johnson, Portal 2|play
+The right man in the wrong place can make all the difference in the world.|The G-Man, Half-Life 2|play
+Nothing is true, everything is permitted.|The Creed, Assassin's Creed|play
+Do not be sorry. Be better.|Kratos, God of War|play
+Endure and survive.|Ellie, The Last of Us|play
+Wake me when you need me.|Master Chief, Halo 3|play
+Listen to my story. This may be our last chance.|Tidus, Final Fantasy X|play
+You've met with a terrible fate, haven't you?|Happy Mask Salesman, The Legend of Zelda: Majora's Mask|play
+It's dangerous to go alone! Take this.|The old man, The Legend of Zelda|play
+Despite everything, it's still you.|The mirror, Undertale|play
+Spotlight effect|People notice you far less than you think. Most of them are busy wondering how they look.|idea
+Peak-end rule|We judge an experience mostly by its strongest moment and its ending, not by how long it lasted.|idea
+Ovsiankina effect|Leave a task half done and you feel a pull to go back and finish it, even with no reward.|idea
+Mere exposure effect|We tend to like things more just because we have met them before. New songs often need a few plays.|idea
+Testing effect|Pulling a fact out of your memory makes it stick better than reading it one more time.|idea
+Spacing effect|The same hours of study last longer in memory when you spread them over days.|idea
+Memory palace|Place things you want to remember along a route you know well, then walk it in your mind.|idea
+Chunking|Short-term memory holds only a few items, but you can make each item bigger by grouping.|idea
+Change blindness|Big changes in a scene can slip past you if they happen during a flicker or a cut.|idea
+Inattentional blindness|Focus hard on one thing and you can miss something obvious right in front of you.|idea
+Cocktail party effect|In a noisy room your brain can follow one voice and push all the others into the background.|idea
+McGurk effect|What you see changes what you hear. Watch lips form one sound and your ears may report another.|idea
+Stroop effect|Naming the ink colour of the word RED printed in blue is slow, because reading runs by itself.|idea
+Pareidolia|Seeing a face in a cloud or a power socket. The brain would rather find a pattern than miss one.|idea
+Curse of knowledge|Once you know something, it is hard to imagine not knowing it. That is why experts skip steps.|idea
+Planning fallacy|We guess too little time for our own tasks, even when we know the last ones ran late.|idea
+Loss aversion|Losing something often feels stronger than gaining the same thing feels good.|idea
+IKEA effect|We put a higher value on things we helped to build, even when the shelf is a bit crooked.|idea
+Anchoring|The first number you hear pulls your next guess towards it, even when it has nothing to do with it.|idea
+Framing effect|90 percent lean and 10 percent fat is the same meat, but the first one sounds better.|idea
+Confirmation bias|We look for proof that we are right and rarely search for proof that we are wrong.|idea
+Hindsight bias|After something has happened, it feels as if we knew it all along. Usually we did not.|idea
+Survivorship bias|Studying only the winners hides everyone who did the same things and still lost.|idea
+Sunk cost|Time already spent cannot come back. The only useful question is what the next hour is worth.|idea
+Illusory truth effect|Hear a claim often enough and it starts to feel true, whether it is or not.|idea
+If-then plans|Deciding when and where you will do something makes it more likely that you do it.|idea
+Flow|Time seems to vanish when a task is just hard enough to use all of your skill.|idea
+Tetris effect|Do one thing for hours and it follows you: falling blocks in your thoughts, or even your dreams.|idea
+Isolation effect|In a row of similar things, the one that is different is the one you remember.|idea
+Frequency illusion|Learn a new word and it suddenly seems to be everywhere. It was there before. You were not looking.|idea
+Amor fati|Love of fate. Not just putting up with what happens, but wanting nothing to be different.|idea
+Beginner's mind|In Zen, shoshin means meeting even a familiar thing with the open curiosity of a first time.|idea
+Dichotomy of control|The Stoic habit of sorting everything into two piles: what is up to you, and what is not.|idea
+Eudaimonia|Aristotle's word for a good life. Less a mood than a way of living and acting well over time.|idea
+Wu wei|A Taoist idea of effortless action: moving with the way things flow instead of forcing them.|idea
+Ship of Theseus|Replace every plank of a ship, one by one. Is it still the same ship at the end?|idea
+Plato's cave|Prisoners who have only ever seen shadows on a wall take the shadows for the real world.|idea
+Occam's razor|When two explanations fit equally well, start with the one that needs fewer assumptions.|idea
+Wabi-sabi|A Japanese sense of beauty in things that are imperfect, unfinished and will not last.|idea
+Kintsugi|Broken pottery is joined with lacquer and gold, so the repair becomes part of its story.|idea
+Golden mean|For Aristotle, courage sits between too little and too much: neither cowardly nor reckless.|idea
+Veil of ignorance|Design a fair society without knowing who you will be in it. A thought experiment by John Rawls.|idea
+Experience machine|A machine could give you a perfect life that is not real. Robert Nozick asked: would you plug in?|idea
+Buridan's donkey|A donkey exactly between two equal piles of hay cannot decide, and starves. Sometimes just pick.|idea
+Eternal return|Nietzsche's test: would you be glad to live this same life again, in every detail, forever?|idea
+Anekantavada|A Jain idea: truth has many sides, so any single view of it is only a part of it.|idea
+Nishkama karma|From the Bhagavad Gita: do the work fully, without holding on to what you get for it.|idea
+Rubber duck debugging|Explain your code line by line to a rubber duck. Halfway through, you often hear the bug yourself.|idea
+Chesterton's fence|Do not remove a fence until you know why it was put there. It works for old code too.|idea
+Conway's law|Teams build software that is shaped like the way they talk to each other.|idea
+Goodhart's law|When a measure becomes a target, it stops being a good measure.|idea
+Bikeshedding|A group will argue longer about the colour of the bike shed than about the power plant next to it.|idea
+Yak shaving|You sat down to fix one small thing and are now five steps away from it, for good reasons.|idea
+Hofstadter's law|It always takes longer than you expect, even when you take into account Hofstadter's law.|idea
+Gall's law|A complex system that works grew from a simple system that worked. Start with the simple one.|idea
+Heisenbug|A bug that disappears or changes the moment you try to look at it closely.|idea
+Halting problem|Alan Turing proved that no program can tell, for every other program, if it will ever stop.|idea
+Least surprise|A good interface does what people expect it to do. If it surprises them, change the design.|idea
+Desire path|The trail people wear into the grass shows where the pavement should have been.|idea
+Fitts's law|A target is quicker to hit when it is bigger and closer. Good buttons are both.|idea
+Hick's law|The more choices you show, the longer it takes to pick one.|idea
+Coyote time|Many platform games let you jump for a moment after you have run off the ledge. It feels fair.|idea
+Jump buffering|Press and hold jump a touch too early and Celeste still jumps, on the exact frame you land.|idea
+Hit stop|Many fighting games freeze for a few frames when a blow lands. The tiny pause makes it feel heavy.|idea
+Rubber banding|In many racing games the rivals speed up when you pull ahead, so the race stays close.|idea
+Emergent gameplay|A few simple rules that mix well can create moments that even the designer never planned.|idea

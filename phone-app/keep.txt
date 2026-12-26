@@ -1,0 +1,9 @@
+-dontobfuscate
+-keep class com.dogonloop.** { *; }
+-keep class org.chromium.support_lib_boundary.** { *; }
+-keep class androidx.webkit.internal.** { *; }
+-keepattributes *Annotation*,InnerClasses,EnclosingMethod,Signature,Exceptions,LineNumberTable,SourceFile
+-dontwarn **
+-keep class androidx.media3.exoplayer.hls.HlsMediaSource$Factory { *; }
+-keep class androidx.media3.exoplayer.dash.DashMediaSource$Factory { *; }
+-keep class androidx.media3.exoplayer.smoothstreaming.SsMediaSource$Factory { *; }
