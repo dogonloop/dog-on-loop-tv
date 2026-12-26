@@ -133,7 +133,7 @@ final class Titles {
   private static Free now;
   /** Show and part of a free episode, by the title YouTube gives. */ static String[] which(Context c, String title) { String[] n = Hub.get(c).prefs.getString("free_now", "").split("\t"); if (n.length < 2) return null; if (now == null || !now.list.equals(n[0])) now = Free.saved(c, n[0]); if (now != null) for (Free.Ep e : now.eps) if (e.title.equals(title)) return new String[]{n[1], e.part}; return null; }
   /** YouTube says what it plays. When that is an episode from the last list, its place is remembered. Main thread. */
-  static void heard(Context c, String title, long at, long len) {
+  static void heard(Context c, String title, long at, long len) { if (Hub.get(c).on(Hub.PRIVATE)) return;
     String[] n = Hub.get(c).prefs.getString("free_now", "").split("\t"); if (n.length < 2 || title == null) return; if (now == null || !now.list.equals(n[0])) now = Free.saved(c, n[0]); if (now == null) return;
     for (int i = 0; i < now.eps.size(); i++) { Free.Ep e = now.eps.get(i); if (!e.title.equals(title)) continue; long all = e.ms(); if (len > 0 && Math.abs(len - all) > 5000 || at > all + 5000) return; /* an advert */ boolean over = at > all * .93f; if (over && i == now.eps.size() - 1) { Seen.get(c).free(n[1], null, 0, 0, "", ""); return; } if (over) { e = now.eps.get(i + 1); at = 0; } Hub.get(c).prefs.edit().putString("ep_" + n[0], e.id).apply(); Seen.get(c).free(n[1], e.part, at, e.ms(), n[0], e.id); return; }
   }

@@ -34,7 +34,7 @@ public class PhoneService extends Service {
       b = new Notification.Builder(this, "phone");
     } else b = new Notification.Builder(this);
     me = this; note = b.setSmallIcon(R.drawable.icon).setContentTitle("Phone control is ready").build(); try { front(false); } catch (RuntimeException e) { /* Android trips over itself while the app is being replaced */ new Handler().postDelayed(() -> { try { front(false); } catch (RuntimeException x) { stopSelf(); } }, 1500); }
-    Dim.apply(this); Diary.get(this).start(); new Thread(() -> Bravia.renew(this)).start();
+    registerReceiver(off, new IntentFilter(Intent.ACTION_SCREEN_OFF)); Dim.apply(this); new Handler().postDelayed(() -> Hand.soon(this), 6000); Diary.get(this).start(); new Thread(() -> Bravia.renew(this)).start();
     new Thread(() -> {
       try {
         server = new ServerSocket(); server.setReuseAddress(true); server.bind(new InetSocketAddress(PORT)); Phones.show(this);
@@ -42,7 +42,8 @@ public class PhoneService extends Service {
       } catch (IOException e) { /* closed in onDestroy */ }
     }).start();
   }
-  @Override public void onDestroy() { Phones.hide(this); try { if (server != null) server.close(); } catch (IOException e) { } pool.shutdownNow(); }
+  /** Incognito lasts until the TV is switched off. */ private final BroadcastReceiver off = new BroadcastReceiver() { @Override public void onReceive(Context c, Intent i) { Hub h = Hub.get(c); if (h.on(Hub.PRIVATE)) h.set(Hub.PRIVATE, 0); } };
+  @Override public void onDestroy() { try { unregisterReceiver(off); } catch (RuntimeException e) { /* never was */ } Phones.hide(this); try { if (server != null) server.close(); } catch (IOException e) { } pool.shutdownNow(); }
   private void handle(Socket s) {
     try (Socket x = s) {
       x.setSoTimeout(5000);
@@ -72,8 +73,8 @@ public class PhoneService extends Service {
       else if ("/listen".equals(path)) send(x, "200 OK", "application/json", Cast.listen(this).toString().getBytes("UTF-8"));
       else if ("/cinema".equals(path) && !line[0].equals("POST")) send(x, "200 OK", "application/json", Cinema.state().getBytes("UTF-8"));
       else if (path.matches("/(lead|ears)") && arg(u, "again").equals("1") && Scope.lost(key)) send(x, "410 Gone", "text/plain", "Another phone has the sound".getBytes("UTF-8"));
-      else if ("/lead".equals(path)) { if (Lead.ready()) Lead.serve(this, x, in, key); else send(x, "404 Not Found", "text/plain", new byte[0]); }
-      else if ("/ears".equals(path)) { if (!Hub.get(this).awake()) send(x, "410 Gone", "text/plain", "The TV is off".getBytes("UTF-8")); else if (Tap.allowed(this)) { if (arg(u, "q").equals("1")) Tap.stream(this, x); else Scope.stream(this, x, key); } else { Apps.start(this, new Intent(this, HomeActivity.class).putExtra("go", "ears")); send(x, "409 Conflict", "text/plain", "Press Allow on the TV".getBytes("UTF-8")); } }
+      else if ("/lead".equals(path)) { if (Lead.ready()) Lead.serve(this, x, in, key, arg(u, "v").equals("2")); else send(x, "404 Not Found", "text/plain", new byte[0]); }
+      else if ("/ears".equals(path)) { if (!Hub.get(this).awake()) send(x, "410 Gone", "text/plain", "The TV is off".getBytes("UTF-8")); else if (Tap.allowed(this)) { if (arg(u, "v").equals("2")) Scope.feed(this, x, key); else if (arg(u, "q").equals("1")) Tap.stream(this, x); else Scope.stream(this, x, key); } else { Apps.start(this, new Intent(this, HomeActivity.class).putExtra("go", "ears")); send(x, "409 Conflict", "text/plain", "Press Allow on the TV".getBytes("UTF-8")); } }
       else if (path.startsWith("/file/")) file(x, b.toString(), line[0].equals("HEAD"));
       else if ("/state".equals(path)) {
         JSONArray groups = new JSONArray(), walls = new JSONArray(); JSONArray[] g = new JSONArray[Apps.GROUPS.length]; for (int i = 0; i < g.length; i++) g[i] = new JSONArray();
@@ -92,6 +93,7 @@ public class PhoneService extends Service {
   private String answer(String path, android.net.Uri u, String head, InputStream in, Socket x, String key) throws Exception {
     switch (path) {
       case "/set": { Hub.Opt o = Hub.opt(arg(u, "o")); if (o == null) return "Unknown setting"; if (o == Hub.BEAT && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) return "Turn this on once from the quick panel on the TV"; Hub.get(this).set(o, o.values[Math.max(0, Math.min(o.values.length - 1, Integer.parseInt(arg(u, "v"))))]); return "ok"; }
+      case "/loud": Scope.loud(Hub.get(this)); return "ok";
       case "/bright": Dim.set(Hub.get(this), Integer.parseInt(arg(u, "v"))); return "ok";
       case "/volume": Hub.get(this).setVolume(Integer.parseInt(arg(u, "v"))); return "ok"; case "/close": Hub.get(this).close(arg(u, "p")); return "Closed";
       case "/wall": return HomeActivity.wall(arg(u, "n")) ? "ok" : "That wallpaper isn't on the TV"; case "/input": { for (Inputs.Socket s : Inputs.all(this)) if (s.id.equals(arg(u, "id"))) return Inputs.go(this, s) ? "Switching to " + s.title() : "The TV didn't let me switch to " + s.title(); return "That input is gone"; }
@@ -99,19 +101,22 @@ public class PhoneService extends Service {
       case "/trailer": { Titles.Title t = title(u); if (t == null) return "No trailer found"; return Apps.link(this, t.trailer.isEmpty() ? "https://www.youtube.com/results?search_query=" + android.net.Uri.encode(t.name + " " + t.year + " trailer") : "https://www.youtube.com/watch?v=" + t.trailer) ? "The trailer is on the TV" : "YouTube isn't on the TV"; }
       case "/keep": { Titles.Title t = title(u); if (t == null) return "Look at it again first"; Hub.get(this).ui.post(() -> { Titles.me.keep(t); Hub.get(this).changed.run(); }); return "ok"; }
       case "/key": return key(arg(u, "n")); case "/cast": return Cast.go(this, arg(u, "u")); case "/open": return Apps.open(this, arg(u, "p")) ? "Opening it on the TV" : "Couldn't open that app";
-      case "/text": return !Bravia.HERE ? "Typing from the phone only works on Sony TVs" : !Bravia.paired(this) ? "Unlock the full remote first" : Bravia.type(this, arg(u, "v")) ? "Sent. Press OK on the TV" : "Open a text box on the TV first. Some apps don't accept typing from a phone";
+      case "/text": return !Bravia.paired(this) && !Hand.ready() ? "Unlock the full remote first" : Bravia.type(this, arg(u, "v")) || Hand.type(this, arg(u, "v")) ? "Sent. Press OK on the TV" : "Open a text box on the TV first. Some apps don't accept typing from a phone";
       case "/play": { Cinema.Job j = Cinema.Job.from(new JSONObject(body(head, in))); j.key = key; return Cinema.play(this, j); } case "/cinema": return Cinema.tell(arg(u, "c"), arg(u, "v"));
       case "/pair": Bravia.pair(this, null); return Bravia.paired(this) ? "Your remote is ready" : "Look at your TV for the PIN"; case "/pin": return Bravia.pair(this, arg(u, "v").replaceAll("\\D", "")) ? "Your remote is ready" : "That PIN didn't work. Ask for a new one";
-      case "/back": return Leave.back(this);
+      case "/back": return Leave.back(this); case "/hand": return Hand.unlock(this, arg(u, "keep").equals("1"));
       case "/tvsound": ((android.media.AudioManager) getSystemService(AUDIO_SERVICE)).adjustStreamVolume(3, arg(u, "on").equals("1") ? android.media.AudioManager.ADJUST_UNMUTE : android.media.AudioManager.ADJUST_MUTE, 0); return "ok";
       case "/album": return Gallery.begin(this, arg(u, "s"), Integer.parseInt(arg(u, "n")), Integer.parseInt(arg(u, "at")), arg(u, "t"), key); case "/photo": { java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?i)\r\ncontent-length: *(\\d{1,9})").matcher(head); if (!m.find()) return "gone"; x.setSoTimeout(15_000); return Gallery.photo(this, arg(u, "s"), Integer.parseInt(arg(u, "i")), arg(u, "v").equals("1"), arg(u, "r"), in, Long.parseLong(m.group(1))); } case "/diary": try { String b = body(head, in); return b.length() > 2 ? Diary.get(this).back(b) : Diary.get(this).after(Long.parseLong(arg(u, "after"))); } catch (Exception e) { return "no"; } case "/me": return picture(head, in); case "/day": return Day.put(this, body(head, in)); case "/note": { JSONObject n = new JSONObject(body(head, in)); return Note.show(this, n.optString("app"), n.optString("from"), n.optString("text")); } case "/wifi": { JSONObject n = new JSONObject(body(head, in)); if (n.has("name")) { String r = Guest.keep(Hub.get(this), n.getString("name"), n.optString("pass")); if (!r.equals("ok")) return r; Hub.get(this).ui.post(Hub.get(this).changed); } if (n.optBoolean("show")) return Apps.start(this, new Intent(this, HomeActivity.class).putExtra("go", "guest")) ? "ok" : "The TV couldn't show it"; return "ok"; } case "/mywall": { java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?i)\r\ncontent-length: *(\\d{1,8})").matcher(head); if (!m.find()) return "no"; byte[] b = new byte[Math.min(9_000_000, Integer.parseInt(m.group(1)))]; int n = 0, k; x.setSoTimeout(15_000); while (n < b.length && (k = in.read(b, n, b.length - n)) > 0) n += k; return n < b.length ? "The transfer stopped early" : Walls.me == null ? "Open the home screen first" : Walls.me.take(b, arg(u, "now").equals("1")); } case "/mywallgone": return Walls.me == null ? "no" : Walls.me.drop(arg(u, "n")); case "/subtitles": return Cinema.file(arg(u, "n"), body(head, in)); case "/upload": return upload(u, head, in, x); default: return "Unknown request";
     }
   }
+  private String typedWas = ""; private long typedAt;
+  /** The phone sends everything that is in its field, again with every letter. Only what is new is typed. */
+  private boolean typed(String v) { long t = SystemClock.elapsedRealtime(); String was = t - typedAt > 60_000 ? "" : typedWas; typedAt = t; int k = 0; while (k < was.length() && k < v.length() && was.charAt(k) == v.charAt(k)) k++; for (int i = k; i < was.length(); i++) if (!Hand.press(this, "Del")) return false; typedWas = v; return k == v.length() ? Hand.ready() : Hand.type(this, v.substring(k)); }
   /** Switches the picture on. Sony's own button if the remote is unlocked, and Android's way in any case. */
   @SuppressWarnings("deprecation") void wake() { PowerManager.WakeLock w = ((PowerManager) getSystemService(POWER_SERVICE)).newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP, "dog:on"); w.acquire(4000); new Thread(() -> Bravia.press(this, "On")).start(); }
   /** A short order that came over the live line. */
   String order(String what, String v) {
-    try { switch (what) { case "key": return key(v); case "on": wake(); return "ok"; case "vol": Hub.get(this).setVolume(Integer.parseInt(v)); return "ok"; case "bright": Dim.set(Hub.get(this), Integer.parseInt(v)); return "ok"; case "mute": Hub.get(this).mute(v.equals("1")); return "ok"; case "soon": if (v.length() > 2 && v.length() < 120) Show.of(this, v.substring(2).trim(), v.charAt(0) == '1', () -> { }); return "ok"; case "film": { int i = v.indexOf(' '); return Cinema.tell(i < 0 ? v : v.substring(0, i), i < 0 ? "" : v.substring(i + 1)); } case "album": return Gallery.order(v); case "text": return HomeActivity.type(v) || Bravia.type(this, v) ? "ok" : "Open a text box on the TV first"; case "music": Hub.get(this).ui.post(() -> { Hub h = Hub.get(this); if (v.startsWith("seek ")) h.seek(Long.parseLong(v.substring(5))); else if (v.startsWith("by ")) { Music m = h.song; if (m != null) h.seek(h.position(m) + Long.parseLong(v.substring(3))); } else if (v.equals("toggle")) h.toggle(); else h.skip(v.equals("next") ? 1 : -1); }); return "ok"; default: return "ok"; } } catch (Exception e) { return ""; }
+    try { switch (what) { case "key": return key(v); case "on": wake(); return "ok"; case "vol": Hub.get(this).setVolume(Integer.parseInt(v)); return "ok"; case "bright": Dim.set(Hub.get(this), Integer.parseInt(v)); return "ok"; case "mute": Hub.get(this).mute(v.equals("1")); return "ok"; case "soon": if (v.length() > 2 && v.length() < 120) Show.of(this, v.substring(2).trim(), v.charAt(0) == '1', () -> { }); return "ok"; case "film": { int i = v.indexOf(' '); return Cinema.tell(i < 0 ? v : v.substring(0, i), i < 0 ? "" : v.substring(i + 1)); } case "album": return Gallery.order(v); case "text": return HomeActivity.type(v) || Bravia.type(this, v) || typed(v) ? "ok" : "Open a text box on the TV first"; case "music": Hub.get(this).ui.post(() -> { Hub h = Hub.get(this); if (v.startsWith("seek ")) h.seek(Long.parseLong(v.substring(5))); else if (v.startsWith("by ")) { Music m = h.song; if (m != null) h.seek(h.position(m) + Long.parseLong(v.substring(3))); } else if (v.equals("toggle")) h.toggle(); else h.skip(v.equals("next") ? 1 : -1); }); return "ok"; default: return "ok"; } } catch (Exception e) { return ""; }
   }
   private Titles.Title title(android.net.Uri u) { return Titles.me == null ? null : Titles.me.known(arg(u, "type"), arg(u, "id")); }
   private static JSONArray few(java.util.List<Titles.Title> l, int max) throws JSONException { JSONArray a = new JSONArray(); for (int i = 0; i < Math.min(max, l.size()); i++) { Titles.Title t = l.get(i); a.put(new JSONObject().put("id", t.id).put("type", t.type).put("name", t.name).put("poster", t.poster).put("year", t.year).put("rating", t.rating).put("soon", t.soon).put("genres", t.genres).put("back", t.back).put("logo", t.logo)); } return a; }
@@ -135,15 +140,15 @@ public class PhoneService extends Service {
   private void apk(Socket s) throws IOException { byte[] b = Net.all(getAssets().open("phone.apk")); OutputStream o = s.getOutputStream(); o.write(("HTTP/1.1 200 OK\r\nContent-Type: application/vnd.android.package-archive\r\nContent-Disposition: attachment; filename=\"dog-on-loop.apk\"\r\nContent-Length: " + b.length + "\r\nConnection: close\r\n\r\n").getBytes("UTF-8")); o.write(b); o.flush(); }
   /** Sony's remote works everywhere. Until it is unlocked, the parts Android allows still work. */
   private String key(String n) {
-    if (n.equals("Hold")) return HomeActivity.hold() ? "ok" : key("OK"); int own = n.equals("Up") ? 19 : n.equals("Down") ? 20 : n.equals("Left") ? 21 : n.equals("Right") ? 22 : n.equals("OK") ? 23 : n.equals("Back") ? 4 : 0; if (own > 0 && HomeActivity.press(own)) return "ok"; // quickest way while our own screen is in front
-    if (Bravia.press(this, n)) return "ok"; android.media.AudioManager m = (android.media.AudioManager) getSystemService(AUDIO_SERVICE); Music s = Music.now(this);
+    if (n.equals("Hold")) return HomeActivity.hold() || Hand.hold(this) ? "ok" : key("OK"); int own = n.equals("Up") ? 19 : n.equals("Down") ? 20 : n.equals("Left") ? 21 : n.equals("Right") ? 22 : n.equals("OK") ? 23 : n.equals("Back") ? 4 : 0; if (own > 0 && HomeActivity.press(own)) return "ok"; // quickest way while our own screen is in front
+    if (Bravia.press(this, n) || !n.equals("Home") && Hand.press(this, n)) return "ok"; Hand.soon(this); android.media.AudioManager m = (android.media.AudioManager) getSystemService(AUDIO_SERVICE); Music s = Music.now(this);
     switch (n) {
       case "VolUp": m.adjustStreamVolume(3, 1, 1); return "ok"; case "VolDown": m.adjustStreamVolume(3, -1, 1); return "ok"; case "Mute": m.adjustStreamVolume(3, android.media.AudioManager.ADJUST_TOGGLE_MUTE, 1); return "ok"; case "Home": Apps.start(this, Leave.gone(this) ? new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME) : new Intent(this, HomeActivity.class)); return "ok";
       case "Next": if (s != null) { s.player.getTransportControls().skipToNext(); return "ok"; } break; case "Prev": if (s != null) { s.player.getTransportControls().skipToPrevious(); return "ok"; } break;
     }
     int k = n.equals("Up") ? 19 : n.equals("Down") ? 20 : n.equals("Left") ? 21 : n.equals("Right") ? 22 : n.equals("OK") ? 23 : n.equals("Back") ? 4 : 0;
     if (k > 0 && HomeActivity.press(k)) return "ok";
-    return !Bravia.HERE ? "On this TV that button only works on the home screen" : Bravia.paired(this) ? "The TV didn't accept that button" : "Unlock the full remote to use this here";
+    return Bravia.paired(this) ? "The TV didn't accept that button" : Hand.need(this);
   }
   private static String body(String head, InputStream in) throws IOException {
     java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?i)\r\ncontent-length: *(\\d{1,6})\r\n").matcher(head); if (!m.find()) throw new IOException("no size"); byte[] b = new byte[Integer.parseInt(m.group(1))]; int n = 0, k; while (n < b.length && (k = in.read(b, n, b.length - n)) > 0) n += k; return new String(b, 0, n, "UTF-8");

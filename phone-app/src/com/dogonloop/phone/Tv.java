@@ -29,13 +29,15 @@ final class Tv {
     try { m.registerNetworkCallback(new NetworkRequest.Builder().addTransportType(NetworkCapabilities.TRANSPORT_WIFI).build(), wire); } catch (RuntimeException e) { wire = null; }
   }
   /** The TV is using the home screen that came with it, and Dog on Loop waits behind it. */ boolean away() { return state == READY && hub.has("home") && !hub.optBoolean("home"); }
-  /** A Sony TV that has not shown its number yet: the buttons only work inside Dog on Loop. */ boolean locked() { return state == READY && hub.has("paired") && !hub.optBoolean("paired"); }
+  /** The TV has not said yes yet: the buttons only work inside Dog on Loop. */ boolean locked() { return state == READY && (hub.has("hand") ? hub.optInt("hand") == 0 : hub.has("paired") && !hub.optBoolean("paired")); }
   /** Whether the buttons reach whatever is on the screen. */ boolean reaches() { return !away() || hub.optBoolean("full"); }
   static final int FINE = 0, NO_WIFI = 1, OTHER = 2;
   /** Why the TV may be out of sight. */
   int why() { String me = own(); if (me == null) return NO_WIFI; String h = host; return h == null || p.getString("key", null) == null || h.substring(0, h.lastIndexOf('.') + 1).equals(me.substring(0, me.lastIndexOf('.') + 1)) ? FINE : OTHER; }
   /** Dog on Loop becomes the home screen again. The TV may ask its owner first, so this can take a while. */
   void back(Told t) { io.execute(() -> { String s; try { s = ask(host, port, "/back", new byte[0], 110_000); } catch (Exception e) { s = "The TV didn't answer. Is it still on?"; } String f = s; ui.post(() -> { t.on(f); changed.run(); }); }); }
+  /** The buttons for every app. The TV may ask its owner once. */
+  void hand(boolean keep, Told t) { io.execute(() -> { String s; try { s = ask(host, port, "/hand?keep=" + (keep ? 1 : 0), new byte[0], 110_000); } catch (Exception e) { s = "gone"; } String f = s; ui.post(() -> { t.on(f); changed.run(); }); }); }
   /** Every TV with Dog on Loop on this Wi-Fi: address and name. */
   void all(Many t) {
     io.execute(() -> { Map<String, String> found = new java.util.concurrent.ConcurrentSkipListMap<>(); String mine = own(); if (mine != null) { String net = mine.substring(0, mine.lastIndexOf('.') + 1); ExecutorService many = Executors.newFixedThreadPool(48); for (int i = 1; i < 255; i++) { String h = net + i; if (!h.equals(mine)) many.execute(() -> { try (Socket s = new Socket()) { Network w = wifi(); if (w != null) w.bindSocket(s); s.connect(new InetSocketAddress(h, PORT), 500); } catch (IOException e) { return; } try { JSONObject o = new JSONObject(ask(h, PORT, "/hello", null, 3000)); if ("dogonloop".equals(o.optString("app"))) found.put(h, o.optString("tv", "TV")); } catch (Exception e) { /* something else */ } }); } many.shutdown(); try { many.awaitTermination(9, TimeUnit.SECONDS); } catch (InterruptedException e) { /* enough */ } } ui.post(() -> t.on(found)); });
@@ -94,10 +96,12 @@ final class Tv {
     try {
       JSONObject o = new JSONObject(ask(h, q, "/hello", null, 3000)); if (!"dogonloop".equals(o.optString("app")) || !live(r)) return false;
       host = h; port = q; name = o.optString("tv", "TV"); p.edit().putString("host", h).putInt("port", q).putString("name", name).apply(); ui.post(this::quiet);
-      if (o.optBoolean("known")) { say(READY); follow(r); } else { say(FOUND); if (!refused) { refused = true; ui.post(this::join); } }
+      if (o.optBoolean("known")) { say(READY); follow(r); } else { say(FOUND); if (!refused) { refused = true; ui.post(this::join); } still(r); }
       return true;
     } catch (Exception e) { return false; }
   }
+  /** Found, but not connected yet: is it still there? */
+  private void still(int r) { io.execute(() -> { while (live(r)) { nap(6000); if (!live(r) || state == READY) return; if (state == ASKING) continue; try { if ("dogonloop".equals(new JSONObject(ask(host, port, "/hello", null, 3000)).optString("app"))) continue; } catch (Exception e) { /* gone */ } if (live(r) && state == FOUND) { refused = false; ui.post(this::look); } return; } }); }
   void typed(String s) {
     String h = s.trim().replaceAll("^https?://", "").replaceAll("[/:?].*$", ""); if (!h.matches("[0-9.]{7,15}")) { note = "That isn't a TV address"; ui.post(() -> changed.run()); return; }
     int r = ++round; note = ""; say(LOOKING); io.execute(() -> { if (!hello(h, PORT, r)) { note = "No TV answered there"; say(NONE); } });
@@ -171,7 +175,7 @@ final class Tv {
   /** A picture from the TV. */
   byte[] bytes(String path) throws IOException { if (host == null) throw new IOException("no TV yet"); HttpURLConnection x = open(host, port, path); try { x.setReadTimeout(9000); if (x.getResponseCode() != 200) throw new IOException("none"); try (InputStream in = x.getInputStream()) { return Pics.all(in); } } finally { x.disconnect(); } }
   /** The TV's own sound, as it plays. */
-  Socket ears(String path, boolean again) throws IOException { Socket s = new Socket(); Network w = wifi(); if (w != null) try { w.bindSocket(s); } catch (IOException e) { /* the normal way */ } s.setReceiveBufferSize(1 << 15); s.connect(new InetSocketAddress(host, port), 3000); s.setTcpNoDelay(true); s.setSoTimeout(6000); s.getOutputStream().write(("GET " + path + "?again=" + (again ? 1 : 0) + "&k=" + p.getString("key", "") + " HTTP/1.1\r\nHost: tv\r\nX-Dog: 1\r\n\r\n").getBytes("UTF-8")); return s; }
+  Socket ears(String path, boolean again) throws IOException { Socket s = new Socket(); Network w = wifi(); if (w != null) try { w.bindSocket(s); } catch (IOException e) { /* the normal way */ } s.setReceiveBufferSize(1 << 15); s.connect(new InetSocketAddress(host, port), 3000); s.setTcpNoDelay(true); s.setSoTimeout(6000); s.getOutputStream().write(("GET " + path + "?v=2&again=" + (again ? 1 : 0) + "&k=" + p.getString("key", "") + " HTTP/1.1\r\nHost: tv\r\nX-Dog: 1\r\n\r\n").getBytes("UTF-8")); return s; }
   interface Part { void on(int percent); }
   /** Sends a photo or a video from this phone. */
   void file(InputStream in, long size, String type, String title, Part part, Told t) {

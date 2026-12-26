@@ -36,7 +36,7 @@ final class Lead extends ForwardingAudioSink {
   private void cut() { synchronized (lock) { pieces.clear(); cuts++; held = Long.MIN_VALUE; pos = Long.MIN_VALUE; lock.notifyAll(); } } private void tell() { synchronized (lock) { lock.notifyAll(); } }
 
   /** Sends to one phone until it hangs up. 1: sound, 2: the film's clock, 3: everything before this is void, 4: answer to the phone's clock. */
-  static void serve(Context c, Socket s, InputStream in, String who) throws IOException {
+  static void serve(Context c, Socket s, InputStream in, String who, boolean stays) throws IOException {
     int turn = Scope.take(c, who); s.setTcpNoDelay(true); s.setSoTimeout(0); DataOutputStream o = new DataOutputStream(new BufferedOutputStream(s.getOutputStream(), 1 << 15)); o.write("HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n".getBytes("UTF-8")); o.flush();
     new Thread(() -> { try { DataInputStream d = new DataInputStream(in); while (true) { long t = d.readLong(), mine = System.nanoTime(); synchronized (o) { o.writeByte(4); o.writeLong(t); o.writeLong(mine); o.flush(); } } } catch (IOException e) { try { s.close(); } catch (IOException x) { /* closed */ } } }, "lead").start();
     try {
@@ -44,6 +44,6 @@ final class Lead extends ForwardingAudioSink {
         Lead l = me; if (l == null || !l.fits) { android.os.SystemClock.sleep(50); continue; } List<Piece> news = new ArrayList<>(); boolean fresh = false; synchronized (l.lock) { if (l != was || cut != l.cuts) { was = l; cut = l.cuts; seen = l.added - l.pieces.size(); fresh = true; } else if (seen >= l.added) try { l.lock.wait(60); } catch (InterruptedException e) { return; } if (cut == l.cuts && seen < l.added) { int skip = Math.max(0, l.pieces.size() - (l.added - seen)), i = 0; for (Piece p : l.pieces) if (i++ >= skip) news.add(p); seen = l.added; } }
         synchronized (o) { if (fresh) o.writeByte(3); for (Piece p : news) { o.writeByte(1); o.writeLong(p.at); o.writeInt(p.rate); o.writeInt(p.pcm.length); o.write(p.pcm); } long t = System.nanoTime(); if (fresh || t - told > 50_000_000L) { told = t; long p = l.pos; o.writeByte(2); o.writeLong(l.posAt); o.writeLong(p); o.writeBoolean(l.going && p != Long.MIN_VALUE && t - l.posAt < 400_000_000L); o.writeFloat(l.speed); } o.flush(); }
       }
-    } finally { Scope.give(c, turn); try { s.close(); } catch (IOException e) { /* closed */ } }
+    } finally { if (stays) Scope.leave(c, turn); else Scope.give(c, turn); try { s.close(); } catch (IOException e) { /* closed */ } }
   }
 }

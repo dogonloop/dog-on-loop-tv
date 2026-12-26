@@ -12,7 +12,7 @@ public class Mirror extends Activity implements SurfaceHolder.Callback {
   private static volatile Mirror me; private static volatile Surface target; private static volatile Socket line; private static final Object door = new Object(); private static volatile int wide = 1920, high = 1080;
   @Override protected void onCreate(Bundle b) { super.onCreate(b); me = this; getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); SurfaceView v = new SurfaceView(this); v.getHolder().addCallback(this); v.setBackgroundColor(0); setContentView(v); getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY); if (line == null) finish(); }
   @Override public void surfaceCreated(SurfaceHolder h) { } @Override public void surfaceChanged(SurfaceHolder h, int f, int w, int k) { synchronized (door) { target = h.getSurface(); door.notifyAll(); } } @Override public void surfaceDestroyed(SurfaceHolder h) { synchronized (door) { target = null; } hang(); }
-  @Override protected void onStop() { super.onStop(); hang(); finish(); } @Override protected void onDestroy() { if (me == this) me = null; super.onDestroy(); }
+  @Override protected void onStop() { super.onStop(); hang(); finish(); Hub.uncovered(this); } @Override protected void onDestroy() { if (me == this) me = null; super.onDestroy(); }
   @Override public boolean onKeyDown(int k, KeyEvent e) { if (k == KeyEvent.KEYCODE_BACK) { hang(); finish(); return true; } return super.onKeyDown(k, e); }
   static boolean showing() { return me != null && line != null; }
   private static void hang() { Socket s = line; line = null; if (s != null) try { s.close(); } catch (IOException e) { /* closed */ } }

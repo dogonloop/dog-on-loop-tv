@@ -17,7 +17,7 @@ final class Diary extends SQLiteOpenHelper {
   private boolean runs; void start() { if (!runs) { runs = true; h.postDelayed(beat, 4000); } }
   /** Every ten seconds: what is on right now? */
   private final Runnable beat = new Runnable() { @Override public void run() {
-    h.postDelayed(this, STEP * 1000L); Hub u = Hub.get(c); if (!u.awake()) { stop(APP); stop(VIDEO); stop(SONG); return; } String[] film = Cinema.watching(); String front = HomeActivity.showing || Cinema.showing() ? null : Hub.front;
+    h.postDelayed(this, STEP * 1000L); Hub u = Hub.get(c); if (!u.awake() || u.on(Hub.PRIVATE)) { stop(APP); stop(VIDEO); stop(SONG); return; } String[] film = Cinema.watching(); String front = HomeActivity.showing || Cinema.showing() ? null : Hub.front;
     if (front != null && !front.equals("?") && !front.startsWith("com.android")) add(APP, front, "", front); else stop(APP); if (film == null && front != null) film = MusicListener.film(front); if (film != null) add(VIDEO, film[0], film[1], film[2]); else stop(VIDEO); Music m = u.song; if (m != null && m.playing && m.title != null && !m.player.getPackageName().equals("com.google.android.youtube.tv")) add(SONG, m.title, m.artist == null ? "" : m.artist, m.player.getPackageName()); else stop(SONG);
   } };
   private void add(String kind, String name, String part, String pkg) { Now n = open.get(kind); if (n != null && (!n.name.equals(name) || !n.part.equals(part))) { stop(kind); n = null; } if (n == null) { n = new Now(); n.name = name; n.part = part; n.pkg = pkg; n.start = System.currentTimeMillis(); open.put(kind, n); } n.secs += STEP; if (n.secs - n.saved >= 60 || n.saved == 0 && n.secs >= 30) save(kind, n); }

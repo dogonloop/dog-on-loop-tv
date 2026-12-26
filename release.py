@@ -17,7 +17,8 @@ m.write_text(new, encoding="utf-8", newline="\n")
 try:
     run(sys.executable, PHONE / "build.py"); run(sys.executable, TV / "build.py", "light"); OUT.mkdir(exist_ok=True); [f.unlink() for f in OUT.iterdir() if f.is_file()]
     tv = OUT / "dog-on-loop-tv.apk"; tv.write_bytes((TV / "player-one.apk").read_bytes()); (OUT / "dog-on-loop-phone.apk").write_bytes((PHONE / "dog-on-loop-phone.apk").read_bytes()); d = tv.read_bytes()
-    (OUT / "version.json").write_text(json.dumps(dict(code=code, name=name, sdk=23, date=str(datetime.date.today()), notes=notes, apk=tv.name, size=len(d), sha256=hashlib.sha256(d).hexdigest()), indent=1), encoding="utf-8")
+    ph = (OUT / "dog-on-loop-phone.apk").read_bytes(); phone = dict(code=int((TV / "assets/phone.txt").read_text()), apk="dog-on-loop-phone.apk", size=len(ph), sha256=hashlib.sha256(ph).hexdigest())
+    (OUT / "version.json").write_text(json.dumps(dict(code=code, name=name, sdk=23, date=str(datetime.date.today()), notes=notes, apk=tv.name, size=len(d), sha256=hashlib.sha256(d).hexdigest(), phone=phone), indent=1), encoding="utf-8")
     run(sys.executable, R / "installer/make-release.py", "--apk", tv, "--project", TV, "--out", OUT / "dog-on-loop-tv-windows.zip"); print("\nReady in", OUT); [print("  %-28s %6.1f MB" % (f.name, f.stat().st_size / 1e6)) for f in sorted(OUT.iterdir())]
     if "--publish" not in flags: print("\nNothing was published. Add --publish to do it."); m.write_text(old, encoding="utf-8", newline="\n"); sys.exit()
     run("git", "add", "tv-app/AndroidManifest.xml", cwd=R); run("git", "commit", "-q", "-m", f"Version {name}", cwd=R); run("git", "push", "-q", cwd=R)   # the tag then points at exactly this version

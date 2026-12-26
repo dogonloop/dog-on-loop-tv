@@ -11,6 +11,7 @@ import java.util.regex.*;
 import org.json.*;
 /** Notices the videos a page loads, then looks at each one: how sharp, how long, and whether the TV may play it. */
 final class Finder {
+  /** The cookies of the page it looks at. */ android.webkit.CookieManager jar;
   static final class Video {
     String url, kind, title = "", page = ""; final long seen = SystemClock.elapsedRealtime(); final TreeSet<Integer> tall = new TreeSet<>(Collections.reverseOrder()); long len, size; boolean live, locked, sound; int pick; /** From before the page moved on. It stays until something newer is found. */ boolean old; final Map<String, String> heads = new LinkedHashMap<>();
     /** Long enough to be the episode itself, not a preview. */ boolean main() { return !locked && (live || len == 0 || len > 240_000); }
@@ -80,7 +81,7 @@ final class Finder {
     if (a != null) for (Map.Entry<String, String> e : a.entrySet()) if (e.getKey().matches("(?i)referer|origin|user-agent|accept|accept-language|authorization|x-[a-z0-9-]+") && !e.getKey().equalsIgnoreCase("x-requested-with")) h.put(e.getKey(), e.getValue());
     boolean ref = false, agent = false; for (String k : h.keySet()) { ref |= k.equalsIgnoreCase("referer"); agent |= k.equalsIgnoreCase("user-agent"); }
     if (!ref) { Uri f = Uri.parse(frame.startsWith("http") ? frame : page); if (f.getHost() != null) h.put("Referer", f.getScheme() + "://" + f.getAuthority() + "/"); }
-    if (!agent) h.put("User-Agent", ua); String c = android.webkit.CookieManager.getInstance().getCookie(u); if (c != null && !c.isEmpty()) h.put("Cookie", c); return h;
+    if (!agent) h.put("User-Agent", ua); String c = (jar == null ? android.webkit.CookieManager.getInstance() : jar).getCookie(u); if (c != null && !c.isEmpty()) h.put("Cookie", c); return h;
   }
   private static HttpURLConnection open(String u, Map<String, String> h, String range) throws IOException {
     URL a = new URL(u); String first = a.getHost();

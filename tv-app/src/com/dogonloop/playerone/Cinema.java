@@ -42,7 +42,7 @@ public class Cinema extends Activity implements Player.Listener {
     f.addOnLayoutChangeListener((v, l, t, r, bt, a, c, d, e) -> h.post(this::fit)); me = this; start();
   }
   @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); me = this; start(); }
-  @Override protected void onStop() { super.onStop(); end(); finish(); }
+  @Override protected void onStop() { super.onStop(); end(); finish(); Hub.uncovered(this); }
   @Override protected void onDestroy() { end(); super.onDestroy(); }
   private void end() { keep(); if (asking) try { asking = false; Live.ask(now.key, new JSONObject().put("what", "stop")); } catch (JSONException e) { /* cannot happen */ } if (me == this) me = null; h.removeCallbacksAndMessages(null); if (peek != null) { peek.close(); peek = null; } if (p != null) { p.release(); p = null; } }
   /** Remembers the place, so the film can go on from the TV later. */

@@ -12,20 +12,23 @@ import java.util.*;
 import org.json.*;
 /** New versions. The project's page on GitHub has a small file that names the newest one; if this TV is older, it offers the update. The phone app comes with it and updates from the TV. */
 final class Update extends Part {
-  private static final int ASK = 0, LOAD = 1, WRONG = 2, NEWEST = 3, LOOK = 4; private static volatile Update me; private volatile JSONObject found; private volatile int state = ASK; private volatile float done; private volatile String wrong = ""; private int at; private float hx, bar; private long looked; private boolean told; private final Dog dog;
+  private static final int ASK = 0, LOAD = 1, WRONG = 2, NEWEST = 3, LOOK = 4; private static volatile Update me; private volatile JSONObject found; private volatile int state = ASK; private volatile float done; private volatile String wrong = ""; private int at; private float hx, bar; private long looked; /** The version its owner has been told about. */ private int told; private final Dog dog;
   Update(Ui u) { super(u); me = this; dog = new Dog(u); String s = u.hub.prefs.getString("update", null); if (s != null) try { found = new JSONObject(s); } catch (JSONException e) { /* it is fetched again */ } }
   static String[] places(Context c) { try (InputStream in = c.getAssets().open("update.txt")) { return new String(Net.all(in), "UTF-8").trim().split("\\s+"); } catch (IOException e) { return new String[]{"", ""}; } }
   static int code(Context c) { try { return c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionCode; } catch (PackageManager.NameNotFoundException e) { return 0; } }
   static String name(Context c) { try { return c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionName; } catch (PackageManager.NameNotFoundException e) { return ""; } }
   private boolean newer() { JSONObject f = found; return f != null && f.optInt("code") > code(u.act) && f.optInt("sdk", 0) <= Build.VERSION.SDK_INT; }
 
-  /** Once a second from the home screen. Looks every six hours; free says that nobody is in the middle of something. */
+  /** The name of a newer version, for the phone. */ static String waiting() { Update x = me; return x != null && x.newer() ? x.found.optString("name") : ""; }
+  private static final long EVERY = 1_800_000;
+  /** The TV has just been switched on: is there something new? */ void woke() { if (looked != 0 && SystemClock.elapsedRealtime() - looked > 300_000) looked = SystemClock.elapsedRealtime() - EVERY + 9000; }
+  /** Once a second from the home screen. Looks every half hour, and when the TV is switched on; free says that nobody is in the middle of something. */
   void second(boolean free) {
-    long t = SystemClock.elapsedRealtime(); if (looked == 0) { looked = t - 6 * 3_600_000L + 40_000; int was = u.hub.prefs.getInt("ran", 0), is = code(u.act); if (was != is) { u.hub.prefs.edit().putInt("ran", is).apply(); if (was > 0 && is > was) u.say("Updated to version " + name(u.act)); } }
-    if (t - looked > 6 * 3_600_000L) look(null); if (free && !told && newer() && System.currentTimeMillis() > u.hub.prefs.getLong("updateLater", 0)) { told = true; state = ASK; open(); u.sounds.win(); }
+    long t = SystemClock.elapsedRealtime(); if (looked == 0) { looked = t - EVERY + 40_000; int was = u.hub.prefs.getInt("ran", 0), is = code(u.act); if (was != is) { u.hub.prefs.edit().putInt("ran", is).apply(); if (was > 0 && is > was) u.say("Updated to version " + name(u.act)); } }
+    if (t - looked > EVERY) look(null); if (free && newer() && told != found.optInt("code") && System.currentTimeMillis() > u.hub.prefs.getLong("updateLater", 0)) { told = found.optInt("code"); state = ASK; open(); u.sounds.win(); }
   }
   private void look(Runnable then) {
-    looked = SystemClock.elapsedRealtime(); new Thread(() -> { boolean ok = false; try { JSONObject o = Net.json(places(u.act)[0] + "version.json"); if (o.getInt("code") > 0 && o.getString("sha256").length() == 64) { found = o; ok = true; u.hub.prefs.edit().putString("update", o.toString()).apply(); } } catch (Exception e) { android.util.Log.i("Update", "no answer: " + e.getClass().getSimpleName()); } boolean yes = ok; if (then != null) u.hub.ui.post(() -> { if (yes) then.run(); else fail("GitHub isn't answering. Try again later."); }); }).start();
+    looked = SystemClock.elapsedRealtime(); new Thread(() -> { boolean ok = false; try { JSONObject o = Net.json(places(u.act)[0] + "version.json"); if (o.getInt("code") > 0 && o.getString("sha256").length() == 64) { found = o; ok = true; Live.poke(); u.hub.prefs.edit().putString("update", o.toString()).apply(); } } catch (Exception e) { android.util.Log.i("Update", "no answer: " + e.getClass().getSimpleName()); } boolean yes = ok; if (then != null) u.hub.ui.post(() -> { if (yes) then.run(); else fail("GitHub isn't answering. Try again later."); }); }).start();
   }
   /** From the quick panel. */
   void ask() { state = LOOK; open(); look(() -> { state = newer() ? ASK : NEWEST; at = 0; u.layers.poke(); }); }
@@ -61,5 +64,5 @@ final class Update extends Part {
   @Override void key(int k, int n) {
     if (n > 0) return; if (state == LOAD) { if (k == Ui.BACK) close(); return; } String[] b = buttons(); if (k == Ui.BACK) { later(); return; } if (k == Ui.LEFT && at > 0 || k == Ui.RIGHT && at < b.length - 1) { at += k == Ui.LEFT ? -1 : 1; u.sounds.tick(); } else if (k == Ui.OK && b.length > 0) { u.sounds.drop(); if (at == 0 && b.length == 2) load(); else later(); }
   }
-  /** Asks again tomorrow. */ private void later() { if (newer()) { u.hub.prefs.edit().putLong("updateLater", System.currentTimeMillis() + 20 * 3_600_000L).apply(); told = false; } close(); }
+  /** Asks again tomorrow. */ private void later() { if (newer()) { u.hub.prefs.edit().putLong("updateLater", System.currentTimeMillis() + 20 * 3_600_000L).apply(); told = 0; } close(); }
 }

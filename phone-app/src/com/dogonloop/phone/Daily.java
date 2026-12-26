@@ -10,7 +10,7 @@ import java.util.*;
 import org.json.*;
 /** Small things that go between phone and TV now and then: the calendar to the TV, and a copy of the TV's diary to the phone. */
 public class Daily extends JobService {
-  @Override public boolean onStartJob(JobParameters p) { new Thread(() -> { try { sync(this, true); } finally { jobFinished(p, false); } }).start(); return true; } @Override public boolean onStopJob(JobParameters p) { return false; }
+  @Override public boolean onStartJob(JobParameters p) { new Thread(() -> { try { if (p.getJobId() == 42) Fresh.run(this); else sync(this, true); } finally { jobFinished(p, false); } }).start(); return true; } @Override public boolean onStopJob(JobParameters p) { return false; }
   static boolean may(Context c) { return c.checkSelfPermission(android.Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED; } private static SharedPreferences p(Context c) { return c.getSharedPreferences("app", 0); }
   static void plan(Context c) { try { ((JobScheduler) c.getSystemService(JOB_SCHEDULER_SERVICE)).schedule(new JobInfo.Builder(41, new ComponentName(c, Daily.class)).setPeriodic(3 * 3_600_000L).setRequiredNetworkType(JobInfo.NETWORK_TYPE_UNMETERED).setPersisted(false).build()); } catch (RuntimeException e) { /* then only while the app is open */ } }
   private static long last; /** Not on the main thread. */

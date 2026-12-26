@@ -20,6 +20,7 @@ final class Adb implements Closeable {
   static Adb open(Context c, Runnable asks) throws Exception {
     Adb a = new Adb(c); try { a.on(); a.hello(asks); return a; } catch (Exception e) { a.close(); throw e; }
   }
+  /** Only when the TV has said yes before. It never shows a question. */ static Adb quiet(Context c) throws Exception { return open(c, null); }
   /** Debugging is only on while it is needed. */
   private void on() throws Exception {
     was = Settings.Global.getInt(c.getContentResolver(), "adb_enabled", 0); if (was != 1) { Settings.Global.putInt(c.getContentResolver(), "development_settings_enabled", 1); Settings.Global.putInt(c.getContentResolver(), "adb_enabled", 1); }
@@ -27,7 +28,7 @@ final class Adb implements Closeable {
     s.setSoTimeout(9000); in = new DataInputStream(new BufferedInputStream(s.getInputStream())); out = s.getOutputStream();
   }
   private void hello(Runnable asks) throws Exception {
-    KeyPair k = key(c.getFilesDir()); send(CNXN, 0x01000000, 4096, "host::dogonloop\0".getBytes("UTF-8")); for (int tries = 0; tries < 6; tries++) { read(); if (cmd == CNXN) { s.setSoTimeout(30_000); return; } if (cmd != AUTH || a0 != 1) continue; if (tries == 0) send(AUTH, 2, 0, sign(k.getPrivate(), data)); else { send(AUTH, 3, 0, (name((RSAPublicKey) k.getPublic()) + "\0").getBytes("UTF-8")); s.setSoTimeout(75_000); asks.run(); } } throw new IOException("not allowed");
+    KeyPair k = key(c.getFilesDir()); send(CNXN, 0x01000000, 4096, "host::dogonloop\0".getBytes("UTF-8")); for (int tries = 0; tries < 6; tries++) { read(); if (cmd == CNXN) { s.setSoTimeout(30_000); return; } if (cmd != AUTH || a0 != 1) continue; if (tries == 0) send(AUTH, 2, 0, sign(k.getPrivate(), data)); else if (asks == null) throw new IOException("not allowed"); else { send(AUTH, 3, 0, (name((RSAPublicKey) k.getPublic()) + "\0").getBytes("UTF-8")); s.setSoTimeout(75_000); asks.run(); } } throw new IOException("not allowed");
   }
   String shell(String order) throws IOException {
     int id = next++; send(OPEN, id, 0, ("shell:" + order + "\0").getBytes("UTF-8")); ByteArrayOutputStream o = new ByteArrayOutputStream(); while (true) { read(); if (a1 != id) continue; if (cmd == WRTE) { o.write(data); send(OKAY, id, a0, new byte[0]); } else if (cmd == CLSE) { send(CLSE, id, a0, new byte[0]); return o.toString("UTF-8").trim(); } }

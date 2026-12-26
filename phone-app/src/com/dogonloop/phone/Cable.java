@@ -18,7 +18,7 @@ final class Cable implements Closeable {
   private final Socket s = new Socket(); private DataInputStream in; private OutputStream out; private int next = 1, cmd, a0, a1, most = 4096; private byte[] data;
   private Cable() { }
 
-  /** asks runs when the TV shows its question. */
+  /** asks runs when the TV shows its question. Without it, nothing is asked: it works only if the TV has said yes to this phone before. */
   static Cable open(File dir, String host, int port, Network w, Runnable asks) throws Exception {
     Cable c = new Cable(); try { if (w != null) try { w.bindSocket(c.s); } catch (IOException e) { /* the usual way then */ } c.s.connect(new InetSocketAddress(host, port), 5000); c.s.setTcpNoDelay(true); c.s.setSoTimeout(12_000); c.in = new DataInputStream(new BufferedInputStream(c.s.getInputStream(), 1 << 16)); c.out = c.s.getOutputStream(); c.hello(key(dir), asks); return c; } catch (Exception e) { c.close(); throw e; }
   }
@@ -27,7 +27,7 @@ final class Cable implements Closeable {
     try {
       for (int tries = 0; tries < 8; tries++) {
         read(); if (cmd == CNXN) { most = Math.max(4096, Math.min(a1, 1 << 18)); return; } if (cmd == STLS) throw new Code(); if (cmd != AUTH || a0 != 1) continue;
-        if (tries == 0) send(AUTH, 2, 0, sign(k.getPrivate(), data)); else if (!asked) { asked = true; send(AUTH, 3, 0, (Base64.encodeToString(pack((RSAPublicKey) k.getPublic()), Base64.NO_WRAP) + " DogOnLoop@phone\0").getBytes("UTF-8")); s.setSoTimeout(90_000); asks.run(); }
+        if (tries == 0) send(AUTH, 2, 0, sign(k.getPrivate(), data)); else if (asks == null) throw new No("only quietly"); else if (!asked) { asked = true; send(AUTH, 3, 0, (Base64.encodeToString(pack((RSAPublicKey) k.getPublic()), Base64.NO_WRAP) + " DogOnLoop@phone\0").getBytes("UTF-8")); s.setSoTimeout(90_000); asks.run(); }
       }
     } catch (SocketTimeoutException | EOFException | SocketException e) { if (asked) throw new No("no answer"); throw e; }
     throw new No("not allowed");

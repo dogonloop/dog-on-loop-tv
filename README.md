@@ -49,6 +49,7 @@ What the TV app is allowed to do, and why:
 - **Draw over other apps:** for brightness, the night look and the timer in every app.
 - **See the Wi-Fi:** whether the TV is online and how strong the signal is. The password stays unknown.
 - **TV channels:** for its own row on the original home screen, so there is a way back.
+- **Debugging, which its owner allows on the TV:** for switching home screens, and for a small helper that presses the phone's buttons in other apps and, on Android 12 or newer, passes the sound on to the phone. It listens only on the TV itself and only to this app.
 - **Start at boot:** so it's there when the TV is.
 
 ## What is in here

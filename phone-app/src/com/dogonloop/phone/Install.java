@@ -38,6 +38,12 @@ final class Install {
     if (away && has(PKG, "")) { t.step("Taking Dog on Loop off the TV", -1); c.shell("pm uninstall " + PKG, 90); if (has(PKG, "")) throw new Said("Its own home screen is back, but Dog on Loop didn't want to go. You can remove it in the TV's settings, under Apps."); }
     c.shell("input keyevent 224"); c.shell("input keyevent 3"); nap(1500);
   }
+  /** The remote for every app: starts the TV's small helper with the yes that this phone got when it installed Dog on Loop. */
+  static void hand(Cable c) throws Exception {
+    byte[] r = new byte[18]; new SecureRandom().nextBytes(r); StringBuilder k = new StringBuilder(); for (byte x : r) k.append(String.format("%02x", x)); String f = "/data/local/tmp/keys-dol";
+    c.shell("[ -e " + f + ".pid ] && p=$(cat " + f + ".pid) && grep -q dogonloop /proc/$p/cmdline && kill $p; rm -f " + f + ".pid " + f + ".out; a=$(pm path " + PKG + "); export DOL_SECRET=" + k + " CLASSPATH=${a#package:}; v=$(dumpsys package " + PKG + " | grep -m1 -oE 'versionCode=[0-9]+'); export DOL_APP=${v#versionCode=}-$(stat -c %Y $CLASSPATH); nohup $(which setsid) sh -c 'echo $$ > " + f + ".pid; exec app_process /system/bin " + PKG + ".Keys' </dev/null >" + f + ".out 2>/dev/null & sleep 1");
+    String s = ""; for (int i = 0; i < 24 && !s.startsWith("port"); i++) { nap(400); s = c.shell("cat " + f + ".out"); } Matcher m = Pattern.compile("^port (\\d+)").matcher(s); if (!m.find()) throw new IOException("no helper"); c.shell("am broadcast -n " + PKG + "/.Known --es hand " + m.group(1) + ":" + k);
+  }
   /** Debugging was only needed for this. */
   void lock() throws IOException { try { c.shell("settings put global adb_enabled 0", 4); } catch (IOException e) { /* the line goes with it */ } }
 
