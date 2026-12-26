@@ -1,7 +1,7 @@
 """Downloads Google's WebKit helper and what it needs into phone-app/libs, as plain jars. Run once: python get-libs.py"""
 import io, pathlib, re, urllib.request, zipfile, hashlib
 import xml.etree.ElementTree as ET
-O = pathlib.Path(__file__).resolve().parent / "libs"; V = "1.4.1"; N = "{http://maven.apache.org/POM/4.0.0}"
+O = pathlib.Path(__file__).resolve().parent / "libs"; O.mkdir(exist_ok=True); V = "1.4.1"; N = "{http://maven.apache.org/POM/4.0.0}"
 REPO = ["https://dl.google.com/dl/android/maven2/", "https://repo1.maven.org/maven2/"]; SKIP = {"com.google.code.findbugs:jsr305", "org.checkerframework:checker-qual", "com.google.errorprone:error_prone_annotations", "com.google.j2objc:j2objc-annotations", "com.google.guava:listenablefuture"}
 def get(path):
     for r in REPO:
@@ -9,7 +9,7 @@ def get(path):
         except urllib.error.HTTPError as e:
             if e.code != 404: raise
     return None
-todo = [("androidx.webkit", "webkit", "1.11.0"), ("androidx.media3", "media3-transformer", V), ("androidx.media3", "media3-effect", V)]; seen = {}
+todo = [("androidx.webkit", "webkit", "1.11.0"), ("androidx.media3", "media3-transformer", V), ("androidx.media3", "media3-effect", V), *(("androidx.media3", "media3-exoplayer-" + m, V) for m in ("hls", "dash", "smoothstreaming"))]; seen = {}
 while todo:
     g, a, v = todo.pop(0); v = re.sub(r"[\[\]]", "", v).split(",")[0]; k = g + ":" + a
     if k in SKIP or k in seen: continue

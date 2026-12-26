@@ -20,6 +20,7 @@ try:
     (OUT / "version.json").write_text(json.dumps(dict(code=code, name=name, sdk=23, date=str(datetime.date.today()), notes=notes, apk=tv.name, size=len(d), sha256=hashlib.sha256(d).hexdigest()), indent=1), encoding="utf-8")
     run(sys.executable, R / "installer/make-release.py", "--apk", tv, "--project", TV, "--out", OUT / "dog-on-loop-tv-windows.zip"); print("\nReady in", OUT); [print("  %-28s %6.1f MB" % (f.name, f.stat().st_size / 1e6)) for f in sorted(OUT.iterdir())]
     if "--publish" not in flags: print("\nNothing was published. Add --publish to do it."); m.write_text(old, encoding="utf-8", newline="\n"); sys.exit()
+    run("git", "add", "tv-app/AndroidManifest.xml", cwd=R); run("git", "commit", "-q", "-m", f"Version {name}", cwd=R); run("git", "push", "-q", cwd=R)   # the tag then points at exactly this version
     run("gh", "release", "create", f"v{name}", *sorted(OUT.iterdir()), "--repo", REPO, "--title", f"Version {name}", "--notes", "\n".join("- " + n for n in notes)); print(f"\nPublished. TVs find version {name} within six hours, or at once under Quick panel, Updates.")
 except BaseException as e:
     if not isinstance(e, SystemExit): m.write_text(old, encoding="utf-8", newline="\n")   # a failed try doesn't use up a number
