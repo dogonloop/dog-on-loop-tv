@@ -18,11 +18,35 @@ A new home screen for Android TV and Google TV. Live wallpapers, lyrics, what to
 | **Any computer** | `npx github:dogonloop/dog-on-loop-tv` (needs Node.js 18) |
 | **USB stick or TV alone** | [dog-on-loop-tv.apk](https://github.com/dogonloop/dog-on-loop-tv/releases/latest/download/dog-on-loop-tv.apk). The Home button then keeps opening your old home screen |
 
-Your TV needs Android 6 or newer. It has been used every day on a Sony Bravia from 2015 and tested on virtual TVs with Android 6, 8, 9, 11, 12, 14 and 16. **Yours isn't one of them? [Tell us how it went](https://github.com/dogonloop/dog-on-loop-tv/issues/new/choose).** That helps the most right now.
+Your TV needs Android 6 or newer. It has been used every day on an older Sony Bravia with Android 8 and tested on virtual TVs with Android 6, 8, 9, 11, 12, 14 and 16. **Yours isn't one of them? [Tell us how it went](https://github.com/dogonloop/dog-on-loop-tv/issues/new/choose).** That helps the most right now.
 
 ## What it does to your TV
 
 It adds one app and gives it the Home button. The TV's own home screen is switched off, never deleted, and only after the new one has opened and stayed open. If anything breaks in between, the TV switches its own one on again by itself. To go back: Quick panel, "Original TV".
+
+## What it connects to
+
+No account, no ads, and no statistics sent to us. Your name, your photos and what you watched stay on your TV and your phone. The apps ask these services directly, and they see your internet address like any website does:
+
+| Service | What for |
+|---|---|
+| Open-Meteo | Weather, air quality and the city search. Gets the place you chose |
+| LRCLIB | Lyrics. Gets the song, the artist and the length |
+| Cinemeta, MetaHub, WatchHub, AniList | Films, series and anime, their pictures, and which app has them |
+| OpenSubtitles, through Stremio | Subtitles. Gets the film or episode |
+| YouTube | Free episodes, trailers and searches |
+| GamerPower | Free PC games. Gets nothing about you |
+| GitHub | Updates, wallpapers, and your level if you enter a GitHub name |
+
+The phone app has a web browser. It opens the pages you go to and searches with Google. Speaking to it uses the speech recognition of your phone, which is usually Google's. The remote, your photos and your calendar (off until you turn it on) go from the phone to the TV over your own Wi-Fi.
+
+What the TV app is allowed to do, and why:
+
+- **Notification access:** to know which song is playing.
+- **Record audio:** Android's name for reading the TV's own sound, for the beat and for listening with headphones. It doesn't use a microphone.
+- **Install apps:** for its own updates and the phone app.
+- **Change settings:** for switching home screens and the screensaver.
+- **Start at boot:** so it's there when the TV is.
 
 ## What is in here
 
