@@ -22,7 +22,7 @@ try:
     run(sys.executable, R / "installer/make-release.py", "--apk", tv, "--project", TV, "--out", OUT / "dog-on-loop-tv-windows.zip"); print("\nReady in", OUT); [print("  %-28s %6.1f MB" % (f.name, f.stat().st_size / 1e6)) for f in sorted(OUT.iterdir())]
     if "--publish" not in flags: print("\nNothing was published. Add --publish to do it."); m.write_text(old, encoding="utf-8", newline="\n"); sys.exit()
     run("git", "add", "tv-app/AndroidManifest.xml", cwd=R); run("git", "commit", "-q", "-m", f"Version {name}", cwd=R); run("git", "push", "-q", cwd=R)   # the tag then points at exactly this version
-    run("gh", "release", "create", f"v{name}", *sorted(OUT.iterdir()), "--repo", REPO, "--title", f"Version {name}", "--notes", "\n".join("- " + n for n in notes)); print(f"\nPublished. TVs find version {name} within six hours, or at once under Quick panel, Updates.")
+    run("gh", "release", "create", f"v{name}", *sorted(OUT.iterdir()), "--repo", REPO, "--title", f"Version {name}", "--notes", "\n".join("- " + n for n in notes)); print(f"\nPublished. TVs find version {name} when they are switched on or within half an hour (TVs with 3.2 or older: within six hours).")
 except BaseException as e:
     if not isinstance(e, SystemExit): m.write_text(old, encoding="utf-8", newline="\n")   # a failed try doesn't use up a number
     raise
