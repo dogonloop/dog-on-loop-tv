@@ -73,7 +73,7 @@ final class Scene implements SurfaceHolder.Callback2, Runnable {
 
   // ---- one wallpaper on the graphics chip
   /** A picture made ready on a worker thread. */
-  static final class Wall { ByteBuffer pix; int w, h, format; Bitmap deep, blur; boolean cut; float cx = .5f; Mesh mesh; float[] life; }
+  static final class Wall { ByteBuffer pix; int w, h, format; Bitmap deep, blur; boolean cut, /** only a sharper version of what is there */ same; float cx = .5f; Mesh mesh; float[] life; }
   private static final class Slot { int tex, deep, blur, points, index, count, life, lights; boolean cut, has; }
   private final Slot[] slot = {new Slot(), new Slot()}; private int cur = -1, next, row = -1; private Wall going; private float mix = 1, cutA; private volatile Wall wallIn;
 
@@ -189,7 +189,7 @@ final class Scene implements SurfaceHolder.Callback2, Runnable {
       if (row >= g.h) {
         s.has = g.deep != null; s.cut = g.cut; if (s.has) { smooth(s.deep); GLUtils.texImage2D(GL_TEXTURE_2D, 0, g.deep, 0); } if (g.blur != null) { smooth(s.blur); GLUtils.texImage2D(GL_TEXTURE_2D, 0, g.blur, 0); }
         if (s.points != 0) glDeleteBuffers(2, new int[]{s.points, s.index}, 0); Mesh m = g.mesh == null ? new Mesh(null, 0, 0) : g.mesh; s.points = buffer(GL_ARRAY_BUFFER, m.points, m.size * 8); s.index = buffer(GL_ELEMENT_ARRAY_BUFFER, m.index, m.count * 2); s.count = m.count; if (s.life != 0) glDeleteBuffers(1, new int[]{s.life}, 0); s.life = 0; s.lights = 0; if (g.life != null) { s.life = buffer(GL_ARRAY_BUFFER, floats(g.life), g.life.length * 4); s.lights = g.life.length / Life.N; }
-        row = -1; going = null; if (cur < 0) { cur = next; mix = 1; } else mix = 0;
+        row = -1; going = null; if (cur < 0 || g.same) { cur = next; mix = 1; } else mix = 0;
       }
     } else if (mix < 1) { mix = Math.min(1, mix + dt / 1.5f); if (mix >= 1) cur = next; }
     boolean cuts = cur >= 0 && slot[cur].cut && mix >= 1; cutA = to(cutA, cuts ? 1 : 0, 1 - (float) Math.exp(-dt * (cuts ? 3 : 9)));

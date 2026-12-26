@@ -14,26 +14,51 @@ final class Tv {
   volatile int state = LOOKING; volatile String name = "TV", note = ""; volatile JSONObject now = new JSONObject(), hub = new JSONObject(); volatile long heard; private volatile long songPos, songAt; private volatile Socket line; private volatile OutputStream out; /** Short answers from the TV that the person should read. */ Told said = s -> { }; private volatile String host; private volatile int port = PORT;
   private final Context c; private final SharedPreferences p; Runnable changed; private final Handler ui = new Handler(Looper.getMainLooper()); private final ExecutorService io = Executors.newCachedThreadPool(), keys = Executors.newSingleThreadExecutor();
   private volatile boolean on; private volatile int round; private NsdManager.DiscoveryListener ear; private boolean refused;
-  Tv(Context x, Runnable r) { c = x.getApplicationContext(); p = c.getSharedPreferences("tv", 0); changed = r; host = p.getString("host", null); port = p.getInt("port", PORT); name = p.getString("name", "TV"); try { hub = new JSONObject(p.getString("hub", "{}")); hub.remove("song"); } catch (JSONException e) { /* the TV tells it again */ } }
+  Tv(Context x, Runnable r) { c = x.getApplicationContext(); p = c.getSharedPreferences("tv", 0); changed = r; host = p.getString("host", null); port = p.getInt("port", PORT); name = p.getString("name", "TV"); try { hub = new JSONObject(p.getString("hub", "{}")); hub.remove("song"); hub.remove("home"); hub.remove("front"); } catch (JSONException e) { /* the TV tells it again */ } }
   private void say(int s) { state = s; ui.post(() -> changed.run()); }
   boolean playing() { return state == READY && now.optBoolean("on"); }
 
   // ---- finding it
-  void resume() { if (on) return; on = true; look(); }
-  void pause() { on = false; round++; quiet(); hang(); p.edit().putString("hub", hub.toString()).apply(); }
-  void look() {
-    int r = ++round; if (state != ASKING) say(LOOKING); quiet(); hang();
+  void resume() { if (on) return; on = true; net(true); look(); }
+  void pause() { on = false; net(false); round++; quiet(); hang(); p.edit().putString("hub", hub.toString()).apply(); }
+  /** The phone changes its Wi-Fi: look at once instead of waiting for the next try. */
+  private ConnectivityManager.NetworkCallback wire; private Network same; private final Runnable moved = () -> { if (on && state != ASKING) look(); };
+  private void net(boolean yes) {
+    ConnectivityManager m = (ConnectivityManager) c.getSystemService(Context.CONNECTIVITY_SERVICE); if (!yes) { if (wire != null) try { m.unregisterNetworkCallback(wire); } catch (RuntimeException e) { /* it was gone */ } wire = null; ui.removeCallbacks(moved); return; } same = wifi();
+    wire = new ConnectivityManager.NetworkCallback() { @Override public void onAvailable(Network n) { ui.post(() -> { if (n.equals(same)) return; same = n; ui.removeCallbacks(moved); ui.postDelayed(moved, 900); }); } @Override public void onLost(Network n) { ui.post(() -> { if (!n.equals(same)) return; same = null; ui.removeCallbacks(moved); ui.postDelayed(moved, 300); }); } };
+    try { m.registerNetworkCallback(new NetworkRequest.Builder().addTransportType(NetworkCapabilities.TRANSPORT_WIFI).build(), wire); } catch (RuntimeException e) { wire = null; }
+  }
+  /** The TV is using the home screen that came with it, and Dog on Loop waits behind it. */ boolean away() { return state == READY && hub.has("home") && !hub.optBoolean("home"); }
+  /** A Sony TV that has not shown its number yet: the buttons only work inside Dog on Loop. */ boolean locked() { return state == READY && hub.has("paired") && !hub.optBoolean("paired"); }
+  /** Whether the buttons reach whatever is on the screen. */ boolean reaches() { return !away() || hub.optBoolean("full"); }
+  static final int FINE = 0, NO_WIFI = 1, OTHER = 2;
+  /** Why the TV may be out of sight. */
+  int why() { String me = own(); if (me == null) return NO_WIFI; String h = host; return h == null || p.getString("key", null) == null || h.substring(0, h.lastIndexOf('.') + 1).equals(me.substring(0, me.lastIndexOf('.') + 1)) ? FINE : OTHER; }
+  /** Dog on Loop becomes the home screen again. The TV may ask its owner first, so this can take a while. */
+  void back(Told t) { io.execute(() -> { String s; try { s = ask(host, port, "/back", new byte[0], 110_000); } catch (Exception e) { s = "The TV didn't answer. Is it still on?"; } String f = s; ui.post(() -> { t.on(f); changed.run(); }); }); }
+  /** Every TV with Dog on Loop on this Wi-Fi: address and name. */
+  void all(Many t) {
+    io.execute(() -> { Map<String, String> found = new java.util.concurrent.ConcurrentSkipListMap<>(); String mine = own(); if (mine != null) { String net = mine.substring(0, mine.lastIndexOf('.') + 1); ExecutorService many = Executors.newFixedThreadPool(48); for (int i = 1; i < 255; i++) { String h = net + i; if (!h.equals(mine)) many.execute(() -> { try (Socket s = new Socket()) { Network w = wifi(); if (w != null) w.bindSocket(s); s.connect(new InetSocketAddress(h, PORT), 500); } catch (IOException e) { return; } try { JSONObject o = new JSONObject(ask(h, PORT, "/hello", null, 3000)); if ("dogonloop".equals(o.optString("app"))) found.put(h, o.optString("tv", "TV")); } catch (Exception e) { /* something else */ } }); } many.shutdown(); try { many.awaitTermination(9, TimeUnit.SECONDS); } catch (InterruptedException e) { /* enough */ } } ui.post(() -> t.on(found)); });
+  }
+  interface Many { void on(Map<String, String> found); } /** Where the chosen TV is. */ String host() { return host; }
+  /** Another TV. This phone keeps its place on the one before. */
+  void use(String h, String n) { SharedPreferences.Editor e = p.edit(); if (host != null && p.getString("key", null) != null) e.putString("key@" + host, p.getString("key", null)); String k = p.getString("key@" + h, null); if (k == null) e.remove("key"); else e.putString("key", k); e.putString("host", h).putInt("port", PORT).putString("name", n).remove("hub").apply(); host = h; port = PORT; name = n; refused = false; note = ""; hub = new JSONObject(); now = new JSONObject(); round++; state = LOOKING; look(); }
+  void look() { search(false); }
+  /** quiet: tries again by itself, without taking away the page that says what to do. */
+  private void search(boolean quiet) {
+    int r = ++round; if (state != ASKING && !quiet) say(LOOKING); quiet(); hang();
     io.execute(() -> {
       if (host != null && hello(host, port, r)) return; if (!live(r)) return; ui.post(() -> listen(r)); nap(2500);
-      if (live(r) && state == LOOKING) scan(r);
-      if (live(r) && state == LOOKING) { say(NONE); nap(7000); if (live(r) && state == NONE) ui.post(this::look); }
+      if (live(r) && seeks()) scan(r);
+      if (live(r) && seeks()) { say(NONE); nap(6000); if (live(r) && state == NONE) ui.post(() -> { if (live(r)) search(true); }); }
     });
   }
+  private boolean seeks() { return state == LOOKING || state == NONE; }
   private boolean live(int r) { return on && r == round; }
   private static void nap(long t) { try { Thread.sleep(t); } catch (InterruptedException e) { /* carry on */ } }
   private void quiet() { NsdManager.DiscoveryListener e = ear; ear = null; if (e != null) try { ((NsdManager) c.getSystemService(Context.NSD_SERVICE)).stopServiceDiscovery(e); } catch (Exception x) { /* it had stopped */ } }
   private void listen(int r) {
-    if (!live(r) || state != LOOKING) return; NsdManager m = (NsdManager) c.getSystemService(Context.NSD_SERVICE); if (m == null) return;
+    if (!live(r) || !seeks()) return; NsdManager m = (NsdManager) c.getSystemService(Context.NSD_SERVICE); if (m == null) return;
     ear = new NsdManager.DiscoveryListener() {
       public void onServiceFound(NsdServiceInfo s) {
         try { m.resolveService(s, new NsdManager.ResolveListener() {
@@ -50,7 +75,7 @@ final class Tv {
     String mine = own(); if (mine == null) return; String net = mine.substring(0, mine.lastIndexOf('.') + 1); ExecutorService many = Executors.newFixedThreadPool(48);
     for (int i = 1; i < 255; i++) {
       String h = net + i; if (h.equals(mine)) continue;
-      many.execute(() -> { if (!live(r) || state != LOOKING) return; try (Socket s = new Socket()) { Network w = wifi(); if (w != null) w.bindSocket(s); s.connect(new InetSocketAddress(h, PORT), 400); } catch (IOException e) { return; } hello(h, PORT, r); });
+      many.execute(() -> { if (!live(r) || !seeks()) return; try (Socket s = new Socket()) { Network w = wifi(); if (w != null) w.bindSocket(s); s.connect(new InetSocketAddress(h, PORT), 400); } catch (IOException e) { return; } hello(h, PORT, r); });
     }
     many.shutdown(); try { many.awaitTermination(6, TimeUnit.SECONDS); } catch (InterruptedException e) { /* enough */ }
   }
@@ -125,7 +150,7 @@ final class Tv {
   void tell(String what, String v) { send("film " + what + " " + v, "/cinema?c=" + what + "&v=" + enc(v)); }
   void key(String n) { if (state == READY) send("key " + n, "/key?n=" + n); }
   /** The TV is reachable, but its picture is off. */ boolean asleep() { return state == READY && hub.has("awake") && !hub.optBoolean("awake"); } void on() { send("on", null); }
-  void volume(int v) { send("vol " + v, "/volume?v=" + v); } void mute(boolean on) { send("mute " + (on ? 1 : 0), null); } void music(String what) { send("music " + what, null); } void type(String s) { send("text " + s.replace('\n', ' '), null); }
+  void volume(int v) { send("vol " + v, "/volume?v=" + v); } void bright(int v) { send("bright " + v, "/bright?v=" + v); } void mute(boolean on) { send("mute " + (on ? 1 : 0), null); } void music(String what) { send("music " + what, null); } void type(String s) { send("text " + s.replace('\n', ' '), null); }
   void sound(boolean on) { keys.execute(() -> { try { ask(host, port, "/tvsound?on=" + (on ? 1 : 0), new byte[0], 4000); } catch (Exception e) { /* the volume buttons still work */ } }); }
   /** Where the film is on the TV right now, in milliseconds. */
   long at() { long a = now.optLong("at"); return now.optBoolean("playing") && !now.optBoolean("loading") ? a + (long) ((SystemClock.elapsedRealtime() - heard) * now.optDouble("speed", 1)) : a; }

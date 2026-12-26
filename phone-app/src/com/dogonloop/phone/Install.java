@@ -30,6 +30,14 @@ final class Install {
     } catch (Exception e) { if (!off.isEmpty()) { if (open) calm(); else back(off, null); } throw e; }
     t.step("Making it your home screen", -1); home();
   }
+  /** The other way round: the TV gets its own home screen back, also when it shows nothing at all any more. With away, Dog on Loop leaves the TV. */
+  void undo(boolean away) throws Exception {
+    t.step("Waking its own home screen", -1); if (has(PKG, "")) c.shell("am broadcast -n " + PKG + "/.Known --es leave 1"); List<String> all = new ArrayList<>(homes()); all.addAll(0, Arrays.asList(STOCK)); for (String l : c.shell("pm list packages -d --user " + user).split("\n")) { String p = l.replace("package:", "").trim(); if (p.matches("[\\w.]*(launcher|tvhome)[\\w.]*") && !all.contains(p)) all.add(p); }
+    String on = null; for (String p : all) if (has(p, "-d")) { c.shell("pm enable --user " + user + " " + p); if (!has(p, "-e")) c.shell("pm enable " + p); } for (String p : all) if (on == null && has(p, "-e")) on = p; if (on == null) throw new Said("I can't find another home screen on this TV, so I left everything as it is. Otherwise the Home button would do nothing."); calm();
+    if (sdk >= 24) { String n = ""; for (String l : c.shell("cmd package resolve-activity --brief" + MAIN + " " + on).split("\n")) if (l.trim().matches("[\\w.]+/[\\w.$]+")) n = l.trim(); if (!n.isEmpty() && !ours(n)) c.shell("cmd package set-home-activity --user " + user + " " + n); }
+    if (away && has(PKG, "")) { t.step("Taking Dog on Loop off the TV", -1); c.shell("pm uninstall " + PKG, 90); if (has(PKG, "")) throw new Said("Its own home screen is back, but Dog on Loop didn't want to go. You can remove it in the TV's settings, under Apps."); }
+    c.shell("input keyevent 224"); c.shell("input keyevent 3"); nap(1500);
+  }
   /** Debugging was only needed for this. */
   void lock() throws IOException { try { c.shell("settings put global adb_enabled 0", 4); } catch (IOException e) { /* the line goes with it */ } }
 
@@ -45,7 +53,7 @@ final class Install {
   }
   private void allow() throws IOException {
     if (sdk >= 26) c.shell("cmd notification allow_listener " + EAR); String now = c.shell("settings get secure enabled_notification_listeners"); if (!now.contains(PKG) && sdk < 27) c.shell("settings put secure enabled_notification_listeners '" + (now.isEmpty() || now.equals("null") ? "" : now + ":") + EAR + "'");
-    c.shell("pm grant " + PKG + " android.permission.WRITE_SECURE_SETTINGS"); c.shell("appops set " + PKG + " WRITE_SETTINGS allow"); if (sdk >= 26) c.shell("appops set " + PKG + " REQUEST_INSTALL_PACKAGES allow"); if (sdk >= 29) c.shell("appops set " + PKG + " SYSTEM_ALERT_WINDOW allow");
+    c.shell("pm grant " + PKG + " android.permission.WRITE_SECURE_SETTINGS"); c.shell("appops set " + PKG + " WRITE_SETTINGS allow"); if (sdk >= 26) c.shell("appops set " + PKG + " REQUEST_INSTALL_PACKAGES allow"); c.shell("appops set " + PKG + " SYSTEM_ALERT_WINDOW allow");
   }
 
   // ---- the Home button

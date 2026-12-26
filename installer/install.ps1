@@ -325,7 +325,7 @@ function Install {
   try {
     if ($off.Count) { Guard $off 2700 }   # an update while the standard one is off: the new version has to prove itself first
     PutApk; Title 'Setting it up'; MusicOn; StayOn $note
-    if ($Sdk -ge 29 -and (OnTv "dumpsys package $Pkg") -match 'permission\.SYSTEM_ALERT_WINDOW') { [void](OnTv "appops set $Pkg SYSTEM_ALERT_WINDOW allow"); Say 'The phone remote may open apps on this TV.' }
+    if ((OnTv "dumpsys package $Pkg") -match 'permission\.SYSTEM_ALERT_WINDOW') { [void](OnTv "appops set $Pkg SYSTEM_ALERT_WINDOW allow"); Say 'The phone remote may open apps on this TV.' }
     if ($Sdk -ge 24) { Say 'Making it start faster...'; [void](Run @('-s', $script:Serial, 'shell', "cmd package compile -m speed -f $Pkg") 240) }   # only a bonus: it never stops the install
     Say 'Opening it on the TV...'; $dead = -not (OpenOurs); if ($dead) { [void](OnTv 'input keyevent 3'); Fail 'It was copied, but it does not stay open on this TV. Undo.bat removes it.' }; Good 'It runs.'; CallOff
   } catch {

@@ -17,7 +17,13 @@ final class Leave extends Part {
   static boolean away(Context c) { return c.getSharedPreferences("p1", 0).getBoolean("away", false); }
   /** The same, unless the original has been switched off since, for example by the installer. */
   static boolean gone(Context c) { if (!away(c)) return false; String p = original(c); if (p != null && !off(c, p)) return true; c.getSharedPreferences("p1", 0).edit().putBoolean("away", false).apply(); return false; }
-  private void away(boolean on) { u.hub.prefs.edit().putBoolean("away", on).apply(); }
+  /** The same from the phone: this app becomes the home screen again and opens. "ok", or a sentence for the person. */
+  static synchronized String back(Context c) {
+    Context a = c.getApplicationContext(); String p = original(a); if (gone(a) && p != null) try (Adb x = Adb.open(a, () -> { })) { android.util.Log.i("Leave", take(x, a, p)); } catch (Exception e) { android.util.Log.i("Leave", "from the phone: " + e); return String.valueOf(e.getMessage()).equals("not allowed") || e instanceof java.net.SocketTimeoutException ? "The TV didn't get a yes. Try again, and choose Allow on the TV" : "no"; }
+    a.getSharedPreferences("p1", 0).edit().putBoolean("away", false).apply(); Stay.on(a); Hub.get(a).ui.post(() -> Dim.apply(a)); Door.show(a, false); Apps.start(a, new Intent(a, HomeActivity.class)); Live.poke(); return "ok";
+  }
+  /** It happened from the phone while this page was open. */ void done() { if (open && (state == BACK || state == STUCK) && !away(u.act)) close(); }
+  private void away(boolean on) { u.hub.prefs.edit().putBoolean("away", on).apply(); Live.poke(); Dim.apply(u.act); Door.show(u.act, on); }
 
   @Override void open() { pkg = original(u.act); go(pkg == null ? NONE : away(u.act) ? BACK : CHOOSE); removing = false; super.open(); dog.say(state == BACK ? "You're back!" : "Going somewhere?"); u.sounds.drop(); }
   private void go(int s) { state = s; at = 0; hx = 0; u.layers.poke(); }
@@ -29,7 +35,7 @@ final class Leave extends Part {
       case BACK: return "Your TV's own home screen is on right now. Shall Dog on Loop be your home screen again? Everything is still here, just as you left it.";
       case STUCK: return "This TV doesn't let me do that by myself. Start the installer once more on your computer: it takes a minute, and all your settings stay.";
       case NONE: return "I can't find another home screen on this TV. So I don't leave: the Home button would do nothing.";
-      default: return "Switch over, and Dog on Loop waits in your TV's list of apps. Open it there and you're back, with everything as you left it. Or remove it, and your TV is as it was before.";
+      default: return "Switch over, and Dog on Loop waits on your TV's own home screen, or behind its round Apps button. Open it there, or bring it back from your phone. Everything stays as you left it. Or remove it, and your TV is as it was before.";
     }
   }
   private String[] buttons() { switch (state) { case BUSY: return new String[0]; case HAND: return off(u.act, pkg) ? new String[]{"Open that page", "Stay here"} : new String[]{removing ? "Remove Dog on Loop" : "Switch over", "Stay here"}; case BACK: return new String[]{"Yes, make it my home", "Not now"}; case STUCK: case NONE: return new String[]{"OK"}; default: return new String[]{"Switch over", "Remove Dog on Loop", "Stay here"}; } }
@@ -41,7 +47,7 @@ final class Leave extends Part {
   }
   @Override void key(int k, int n) {
     if (n > 0 || state == BUSY) return; String[] b = buttons(); if (k == Ui.BACK) { close(); return; } if (k == Ui.LEFT && at > 0 || k == Ui.RIGHT && at < b.length - 1) { at += k == Ui.LEFT ? -1 : 1; u.sounds.tick(); return; } if (k != Ui.OK) return; u.sounds.drop();
-    if (state == STUCK || state == NONE || at == b.length - 1) { close(); return; } if (state == BACK) { work(this::take, this::taken, () -> go(STUCK)); return; }
+    if (state == STUCK || state == NONE || at == b.length - 1) { close(); return; } if (state == BACK) { work(x -> take(x, u.act, pkg), this::taken, () -> go(STUCK)); return; }
     if (state == CHOOSE) { removing = at == 1; Runnable then = () -> { if (off(u.act, pkg)) go(HAND); else over(); }; work(this::give, then, () -> { if (removing && !off(u.act, pkg)) over(); else go(HAND); /* says first what coming back will need */ }); return; }
     if (off(u.act, pkg)) { stay = true; if (!Apps.start(u.act, new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + pkg)))) u.act.settings(); } else over();
   }
@@ -55,8 +61,8 @@ final class Leave extends Part {
   /** Switches the original on and gives it the Home button, so Android has nothing to ask. */
   private String give(Adb x) throws Exception { String a = x.shell("pm enable --user 0 " + pkg + " || pm enable " + pkg); Thread.sleep(600); return a + "; " + x.shell("c=$(cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME " + pkg + " | tail -1); cmd package set-home-activity --user 0 $c"); }
   /** Back again: first this app becomes the home screen, then the other one goes to sleep. If anything breaks in between, the TV wakes it up again by itself. */
-  private String take(Adb x) throws Exception {
-    String me = u.act.getPackageName(), f = "/data/local/tmp/dol-back"; x.shell("cmd package set-home-activity --user 0 " + me + "/.HomeActivity"); if (home(x, me)) return "home again"; x.shell("echo 1 > " + f + "; nohup $(which setsid) sh -c 'sleep 60; [ -e " + f + " ] && rm -f " + f + " && pm enable " + pkg + "' </dev/null >/dev/null 2>&1 &"); x.shell("pm disable-user --user 0 " + pkg); Thread.sleep(1200); if (!home(x, me)) { x.shell("pm enable " + pkg + "; rm -f " + f); throw new java.io.IOException("still " + pkg); } x.shell("rm -f " + f); return "home again, the other one sleeps";
+  private static String take(Adb x, Context c, String pkg) throws Exception {
+    String me = c.getPackageName(), f = "/data/local/tmp/dol-back"; x.shell("cmd package set-home-activity --user 0 " + me + "/.HomeActivity"); if (home(x, me)) return "home again"; x.shell("echo 1 > " + f + "; nohup $(which setsid) sh -c 'sleep 60; [ -e " + f + " ] && rm -f " + f + " && pm enable " + pkg + "' </dev/null >/dev/null 2>&1 &"); x.shell("pm disable-user --user 0 " + pkg); Thread.sleep(1200); if (!home(x, me)) { x.shell("pm enable " + pkg + "; rm -f " + f); throw new java.io.IOException("still " + pkg); } x.shell("rm -f " + f); return "home again, the other one sleeps";
   }
   private static boolean home(Adb x, String me) throws java.io.IOException { return x.shell("cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME").contains(me + "/"); }
   private void taken() { away(false); Stay.on(u.act); close(); u.open(true); }

@@ -3,9 +3,9 @@ import android.graphics.*;
 import java.util.*;
 /** Clock, coding stats, the dog, quick icons and the dock of apps that grows under the highlight. */
 final class Home {
-  static final int TRAY = 0, DOCK = 1, BAR = 2; private static final float TW = 150, TH = 84.4f, GAP = 14, CY = 396; private static final int[] TRAYS = {Icons.PHONE, Icons.HDMI, Icons.PANEL, -1}; private static final String[] NAMES = {"Phone and cast", "HDMI and inputs", "Quick panel", "My page"};
+  static final int TRAY = 0, DOCK = 1, BAR = 2; private static final float TW = 150, TH = 84.4f, GAP = 14, CY = 396; private static final int[] TRAYS = {Icons.PHONE, Icons.HDMI, Icons.WIFI, Icons.PANEL, -1}; private static final String[] NAMES = {"Phone and cast", "HDMI and inputs", "Wi-Fi", "Quick panel", "My page"};
   static final Set<String> FILMS = new HashSet<>(Arrays.asList("com.google.android.youtube.tv", "com.netflix.ninja", "com.amazon.amazonvideo.livingroom", "in.startv.hotstar", "com.crunchyroll.crunchyroid", "com.sonyliv", "com.graymatrix.did", "com.plexapp.android", "org.xbmc.kodi", "org.videolan.vlc", "com.google.android.videos", "com.apple.atve.androidtv.appletv"));
-  private final Ui u; private final float d; int zone = DOCK, at, tray = 2; private final Spring fx = new Spring(0, 240, .92f), scroll = new Spring(0, 130, 1); private final float[] tl = new float[4]; private float lit, shine, movie, turn, trayName; private String wall = ""; private float wallFor; private final Dog dog;
+  private final Ui u; private final float d; int zone = DOCK, at, tray = 3; private final Spring fx = new Spring(0, 240, .92f), scroll = new Spring(0, 130, 1); private final float[] tl = new float[5]; private float lit, shine, movie, turn, trayName; private String wall = ""; private float wallFor; private final Dog dog;
   Home(Ui u) { this.u = u; d = u.d; dog = new Dog(u); }
   private List<Ui.Art> films, from; private boolean filmsOn;
   List<Ui.Art> apps() { if (!u.hub.movie) return u.arts; if (films == null || from != u.arts) { from = u.arts; films = new ArrayList<>(); for (Ui.Art a : u.arts) if (FILMS.contains(a.app.pkg)) films.add(a); } return films; }
@@ -33,13 +33,13 @@ final class Home {
   }
   private void right(Layers l, float dt, float a, Opening o) {
     trayName = Part.near(trayName, zone == TRAY && !u.island.open ? 1 : 0, 14, dt);
-    for (int i = 0; i < 4; i++) {
-      boolean f = zone == TRAY && tray == i && !u.island.open && u.front() == null; tl[i] = Part.near(tl[i], f ? 1 : 0, 15, dt); float e = o == null ? 1 : o.enter(3 + i * .7f), cx = 960 - 48 - 18 - (3 - i) * 46, cy = 40 - (1 - e) * 90; l.push(0, 0, 1 + .16f * tl[i], cx * d, cy * d, a * Part.clamp(e));
-      u.glass(l, cx - 18, cy - 18, 36, 36, 18, Ui.PANE, 1); if (tl[i] > .01f) { l.shade((cx - 18) * d, (cy - 18) * d, 36 * d, 36 * d, 18 * d, u.accent, tl[i] * .6f, 20 * d); u.box(l, cx - 18, cy - 18, 36, 36, 18, u.accent, tl[i]); } if (TRAYS[i] >= 0) u.icon(l, TRAYS[i], cx, cy, 19, Ui.blend(-1, Ui.DARK, tl[i]), 1); else Me.face(u, l, cx, cy, 31, 1); l.pop();
+    for (int i = 0; i < 5; i++) {
+      boolean f = zone == TRAY && tray == i && !u.island.open && u.front() == null; tl[i] = Part.near(tl[i], f ? 1 : 0, 15, dt); float e = o == null ? 1 : o.enter(3 + i * .7f), cx = 960 - 48 - 18 - (4 - i) * 46, cy = 40 - (1 - e) * 90; l.push(0, 0, 1 + .16f * tl[i], cx * d, cy * d, a * Part.clamp(e) * Part.clamp((cx - 20 - u.island.edge) / 10));
+      u.glass(l, cx - 18, cy - 18, 36, 36, 18, Ui.PANE, 1); if (tl[i] > .01f) { l.shade((cx - 18) * d, (cy - 18) * d, 36 * d, 36 * d, 18 * d, u.accent, tl[i] * .6f, 20 * d); u.box(l, cx - 18, cy - 18, 36, 36, 18, u.accent, tl[i]); } if (TRAYS[i] >= 0) u.icon(l, TRAYS[i] == Icons.WIFI ? Link.icon() : TRAYS[i], cx, cy, 19, Ui.blend(TRAYS[i] == Icons.WIFI && Link.state != Link.ON ? u.accent : -1, Ui.DARK, tl[i]), 1); else Me.face(u, l, cx, cy, 31, 1); l.pop();
     }
     day(l, a, o);
     // the name of a wallpaper, for a few seconds after it changes
-    Walls.Item w = u.walls.shown(); String s = w == null ? "" : w.title; if (!s.equals(wall)) { wall = s; wallFor = 8; } wallFor -= dt; float n = Part.clamp(wallFor) * (1 - trayName) * (u.musicOn ? 0 : 1); if (o == null && n > 0) u.soft(l, wall, 14, Type.medium, 912, 84, 0xFFE8ECF2, a * n, Layers.RIGHT, 0); if (trayName > .01f) u.soft(l, NAMES[tray], 14, Type.medium, 912, 84, -1, a * trayName, Layers.RIGHT, 0);
+    Walls.Item w = u.walls.shown(); String s = w == null ? "" : w.title; if (!s.equals(wall)) { wall = s; wallFor = 8; } wallFor -= dt; float n = Part.clamp(wallFor) * (1 - trayName) * (u.musicOn ? 0 : 1); if (o == null && n > 0) u.soft(l, wall, 14, Type.medium, 912, 84, 0xFFE8ECF2, a * n, Layers.RIGHT, 0); if (trayName > .01f) u.soft(l, TRAYS[tray] == Icons.WIFI ? Link.cable && Link.state == Link.ON ? "Network cable" : Link.state == Link.ON ? "Wi-Fi: " + Link.words().toLowerCase(Locale.ROOT) : Link.words() : NAMES[tray], 14, Type.medium, 912, 84, -1, a * trayName, Layers.RIGHT, 0);
   }
   private List<Day.Item> plan = new ArrayList<>(); private final String[] head = {""}; private long planAt; private float dv;
   /** What the calendar on the phone still has for today. */
@@ -65,8 +65,8 @@ final class Home {
   boolean holds() { return zone == DOCK; } void hold() { if (zone == DOCK && at < apps().size()) u.options(apps().get(at)); }
   void key(int k, int n) {
     int was = zone * 100 + (zone == DOCK ? at : zone == TRAY ? tray : 0); List<Ui.Art> x = apps(); if (k == Ui.BACK) { zone = DOCK; at = 0; }
-    else if (zone == DOCK) { if (k == Ui.LEFT) at = Math.max(0, at - 1); else if (k == Ui.RIGHT) at = Math.min(Math.max(0, x.size() - 1), at + 1); else if (k == Ui.DOWN && n == 0) zone = BAR; else if (k == Ui.UP && n == 0) { if (u.island.has()) u.island.open(); else { zone = TRAY; tray = 2; } } else if (k == Ui.OK && at < x.size()) u.run(x.get(at)); }
-    else if (zone == TRAY) { if (k == Ui.LEFT) { if (tray > 0) tray--; else if (u.island.has()) { zone = DOCK; u.island.open(); } } else if (k == Ui.RIGHT) tray = Math.min(3, tray + 1); else if (k == Ui.DOWN) zone = DOCK; else if (k == Ui.OK) { u.sounds.drop(); if (tray == 0) u.phone.open(); else if (tray == 1) u.sockets.open(); else if (tray == 2) u.quick.open(); else u.me.open(); } }
+    else if (zone == DOCK) { if (k == Ui.LEFT) at = Math.max(0, at - 1); else if (k == Ui.RIGHT) at = Math.min(Math.max(0, x.size() - 1), at + 1); else if (k == Ui.DOWN && n == 0) zone = BAR; else if (k == Ui.UP && n == 0) { if (u.island.has()) u.island.open(); else { zone = TRAY; tray = 3; } } else if (k == Ui.OK && at < x.size()) u.run(x.get(at)); }
+    else if (zone == TRAY) { if (k == Ui.LEFT) { if (tray > 0) tray--; else if (u.island.has()) { zone = DOCK; u.island.open(); } } else if (k == Ui.RIGHT) tray = Math.min(4, tray + 1); else if (k == Ui.DOWN) zone = DOCK; else if (k == Ui.OK) { u.sounds.drop(); if (tray == 0) u.phone.open(); else if (tray == 1) u.sockets.open(); else if (tray == 2) u.act.wifi(); else if (tray == 3) u.quick.open(); else u.me.open(); } }
     else if (k == Ui.UP) zone = DOCK; else { u.bar.key(k, n); return; }
     int now = zone * 100 + (zone == DOCK ? at : zone == TRAY ? tray : 0); if (now != was) { u.sounds.tick(); shine = 0; }
   }

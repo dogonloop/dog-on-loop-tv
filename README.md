@@ -36,7 +36,7 @@ No account, no ads, and no statistics sent to us. Your name, your photos and wha
 | OpenSubtitles, through Stremio | Subtitles. Gets the film or episode |
 | YouTube | Free episodes, trailers and searches |
 | GamerPower | Free PC games. Gets nothing about you |
-| GitHub | Updates, wallpapers, and your level if you enter a GitHub name |
+| GitHub, jsDelivr | Updates, wallpapers, and your level if you enter a GitHub name |
 
 The phone app has a web browser. It opens the pages you go to and searches with Google. Speaking to it uses the speech recognition of your phone, which is usually Google's. The remote, your photos and your calendar (off until you turn it on) go from the phone to the TV over your own Wi-Fi.
 
@@ -46,6 +46,9 @@ What the TV app is allowed to do, and why:
 - **Record audio:** Android's name for reading the TV's own sound, for the beat and for listening with headphones. It doesn't use a microphone.
 - **Install apps:** for its own updates and the phone app.
 - **Change settings:** for switching home screens and the screensaver.
+- **Draw over other apps:** for brightness, the night look and the timer in every app.
+- **See the Wi-Fi:** whether the TV is online and how strong the signal is. The password stays unknown.
+- **TV channels:** for its own row on the original home screen, so there is a way back.
 - **Start at boot:** so it's there when the TV is.
 
 ## What is in here

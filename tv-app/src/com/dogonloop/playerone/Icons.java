@@ -2,10 +2,10 @@ package com.dogonloop.playerone;
 import android.graphics.*;
 /** All icons, drawn in white so any colour can be laid over them. */
 final class Icons {
-  static final int PREV = 0, PLAY = 1, PAUSE = 2, NEXT = 3, FULL = 4, COLOURS = 5, CLOSE = 6, BLUE = 7, PHONE = 8, PANEL = 9, SEARCH = 10, SOUND = 11, MUTE = 12, PLUS = 13, CHECK = 14, FILM = 15, DROP = 16, MOON = 17, PICTURE = 18, GEAR = 19, RIGHT = 20, WAVE = 21, KEYS = 22, EARS = 23, PAD = 24, BACKSPACE = 25, HDMI = 26, PLUG = 27, AERIAL = 28, CLOCK = 29;
+  static final int PREV = 0, PLAY = 1, PAUSE = 2, NEXT = 3, FULL = 4, COLOURS = 5, CLOSE = 6, BLUE = 7, PHONE = 8, PANEL = 9, SEARCH = 10, SOUND = 11, MUTE = 12, PLUS = 13, CHECK = 14, FILM = 15, DROP = 16, MOON = 17, PICTURE = 18, GEAR = 19, RIGHT = 20, WAVE = 21, KEYS = 22, EARS = 23, PAD = 24, BACKSPACE = 25, HDMI = 26, PLUG = 27, AERIAL = 28, CLOCK = 29, WIFI = 30, WIFI2 = 31, WIFI1 = 32, NOWIFI = 33, CABLE = 34, SUN = 35;
   static void draw(Canvas c, int k, float n) {
     Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); p.setColor(Color.WHITE); p.setStrokeCap(Paint.Cap.ROUND); p.setStrokeJoin(Paint.Join.ROUND); float u = n / 24; c.scale(u, u); p.setStrokeWidth(2); Path q = new Path();
-    boolean line = k == FULL || k == CLOSE || k == BLUE || k == PHONE || k == SEARCH || k == PLUS || k == CHECK || k == RIGHT || k == WAVE || k == PICTURE || k == FILM || k == KEYS || k == PAD || k == BACKSPACE || k == HDMI || k == PLUG || k == AERIAL || k == CLOCK; p.setStyle(line ? Paint.Style.STROKE : Paint.Style.FILL);
+    boolean line = k == FULL || k == CLOSE || k == BLUE || k == PHONE || k == SEARCH || k == PLUS || k == CHECK || k == RIGHT || k == WAVE || k == PICTURE || k == FILM || k == KEYS || k == PAD || k == BACKSPACE || k == HDMI || k == PLUG || k == AERIAL || k >= CLOCK; p.setStyle(line ? Paint.Style.STROKE : Paint.Style.FILL);
     switch (k) {
       case PLAY: q.moveTo(8, 5); q.lineTo(19, 12); q.lineTo(8, 19); q.close(); p.setStyle(Paint.Style.FILL_AND_STROKE); c.drawPath(q, p); break;
       case PAUSE: c.drawRoundRect(6.5f, 5, 10.5f, 19, 1.5f, 1.5f, p); c.drawRoundRect(13.5f, 5, 17.5f, 19, 1.5f, 1.5f, p); break;
@@ -34,6 +34,9 @@ final class Icons {
       case HDMI: q.moveTo(3, 7.5f); q.lineTo(21, 7.5f); q.lineTo(21, 12); q.lineTo(17.5f, 16.5f); q.lineTo(6.5f, 16.5f); q.lineTo(3, 12); q.close(); c.drawPath(q, p); c.drawLine(7.5f, 11.5f, 16.5f, 11.5f, p); break;
       case PLUG: c.drawCircle(12, 12, 8.5f, p); c.drawCircle(12, 12, 3, p); break;
       case AERIAL: c.drawRoundRect(3, 8.5f, 21, 20.5f, 2.5f, 2.5f, p); q.moveTo(7.5f, 3.5f); q.lineTo(12, 8.5f); q.lineTo(16.5f, 3.5f); c.drawPath(q, p); break;
+      case WIFI: case WIFI2: case WIFI1: case NOWIFI: for (int i = 0; i < 3; i++) { float r = 5.2f + i * 5; p.setAlpha(k == NOWIFI || k == WIFI1 && i > 0 || k == WIFI2 && i > 1 ? 85 : 255); c.drawArc(12 - r, 19 - r, 12 + r, 19 + r, 225, 90, false, p); } p.setAlpha(k == NOWIFI ? 85 : 255); p.setStyle(Paint.Style.FILL); c.drawCircle(12, 19, 1.7f, p); if (k == NOWIFI) { p.setAlpha(255); p.setStyle(Paint.Style.STROKE); c.drawLine(4.5f, 4, 19.5f, 21, p); } break;
+      case CABLE: c.drawRoundRect(8.5f, 3, 15.5f, 9, 1.4f, 1.4f, p); c.drawRoundRect(2.5f, 15, 9.5f, 21, 1.4f, 1.4f, p); c.drawRoundRect(14.5f, 15, 21.5f, 21, 1.4f, 1.4f, p); q.moveTo(6, 15); q.lineTo(6, 12); q.lineTo(18, 12); q.lineTo(18, 15); q.moveTo(12, 9); q.lineTo(12, 12); c.drawPath(q, p); break;
+      case SUN: c.drawCircle(12, 12, 4, p); for (int i = 0; i < 8; i++) { c.save(); c.rotate(i * 45, 12, 12); c.drawLine(12, 2.6f, 12, 4.8f, p); c.restore(); } break;
       default:
     }
   }

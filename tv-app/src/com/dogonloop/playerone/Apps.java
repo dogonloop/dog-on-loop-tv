@@ -43,7 +43,7 @@ final class Apps {
     return i != null && start(c, i);
   }
   static boolean start(Context c, Intent i) {
-    try { HomeActivity.leaving = HomeActivity.showing; c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); String p = i.getComponent() != null ? i.getComponent().getPackageName() : i.getPackage(); if (!c.getPackageName().equals(p)) { Hub.front = p == null ? "?" : p; MusicListener.back(Hub.front); } Hub.get(c).opened(p); Live.poke(); return true; } catch (Exception e) { HomeActivity.leaving = false; return false; }
+    try { HomeActivity.leaving = HomeActivity.showing; c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); String p = i.getComponent() != null ? i.getComponent().getPackageName() : i.getPackage(); if (!c.getPackageName().equals(p)) { Hub.front = p == null ? "?" : p; MusicListener.back(Hub.front); } if (!i.hasCategory(Intent.CATEGORY_HOME)) Hub.get(c).opened(p); Live.poke(); return true; } catch (Exception e) { HomeActivity.leaving = false; return false; }
   }
   static boolean link(Context c, String url) { return start(c, new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
 }

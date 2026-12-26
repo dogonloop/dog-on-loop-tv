@@ -54,7 +54,7 @@ export class Tv {
   }
   async allow() {
     if (this.sdk >= 26) await this.sh(`cmd notification allow_listener ${EAR}`); const now = await this.sh('settings get secure enabled_notification_listeners'); if (!now.includes(PKG) && this.sdk < 27) await this.sh(`settings put secure enabled_notification_listeners '${!now || now === 'null' ? '' : now + ':'}${EAR}'`); if (!this.was && !book()[this.id]?.saver) note(this.id, { name: this.name, saver: await this.sh('settings get secure screensaver_enabled'), timeout: await this.sh('settings get system screen_off_timeout') })
-    await this.sh(`pm grant ${PKG} android.permission.WRITE_SECURE_SETTINGS`); await this.sh(`appops set ${PKG} WRITE_SETTINGS allow`); if (this.sdk >= 26) await this.sh(`appops set ${PKG} REQUEST_INSTALL_PACKAGES allow`); if (this.sdk >= 29) await this.sh(`appops set ${PKG} SYSTEM_ALERT_WINDOW allow`)
+    await this.sh(`pm grant ${PKG} android.permission.WRITE_SECURE_SETTINGS`); await this.sh(`appops set ${PKG} WRITE_SETTINGS allow`); if (this.sdk >= 26) await this.sh(`appops set ${PKG} REQUEST_INSTALL_PACKAGES allow`); await this.sh(`appops set ${PKG} SYSTEM_ALERT_WINDOW allow`)
   }
   async home() {
     let was = await this.resolved(), f = await this.button(); if (ours(f)) return true; if (!was.includes('/') || was.startsWith('android') || ours(was)) was = ''; const mine = [], old = book()[this.id]?.disabled || []; note(this.id, { home: book()[this.id]?.home || was })

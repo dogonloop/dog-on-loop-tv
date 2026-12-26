@@ -37,7 +37,7 @@ final class Hub {
   // ---- settings
   int val(Opt o) { Integer v; synchronized (kept) { v = kept.get(o.key); if (v == null) kept.put(o.key, v = prefs.getInt(o.key, o.def)); } return v; }
   boolean on(Opt o) { return val(o) != 0; }
-  void set(Opt o, int v) { synchronized (kept) { kept.put(o.key, v); } prefs.edit().putInt(o.key, v).apply(); ui.post(changed); }
+  void set(Opt o, int v) { synchronized (kept) { kept.put(o.key, v); } prefs.edit().putInt(o.key, v).apply(); ui.post(changed); if (o == NIGHT) { ui.post(() -> Dim.apply(c)); Dim.ask(this); } }
   private static int index(Opt o, int v) { for (int i = 0; i < o.values.length; i++) if (o.values[i] == v) return i; return 0; }
   String name(Opt o) { return o.names[index(o, val(o))]; } int index(Opt o) { return index(o, val(o)); }
   void turn(Opt o, int by) { set(o, o.values[Math.floorMod(index(o) + by, o.values.length)]); }
@@ -90,6 +90,7 @@ final class Hub {
     long t = SystemClock.elapsedRealtime(); if (weatherAt == 0 || t - weatherAt > 1_800_000) { weatherAt = t; new Thread(this::sky).start(); } if (gitAt == 0 || t - gitAt > 1_800_000) { gitAt = t; new Thread(this::github).start(); }
   }
   /** After the setup: everything about the owner is fetched anew. */
+  /** The internet is back: nothing waits half an hour for its next turn. */ void online() { weatherAt = gitAt = 0; refresh(); }
   void newOwner() { weatherAt = gitAt = 0; weather = "Hello"; wet = false; haze = 0; refresh(); }
   private void sky() {
     if (Owner.city.isEmpty()) return;
@@ -107,7 +108,7 @@ final class Hub {
   private String label(String pkg) { try { android.content.pm.PackageManager pm = c.getPackageManager(); return pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString(); } catch (Exception e) { return "An app"; } }
   /** Everything the phone needs to show the same state as the TV. */
   JSONObject state() throws JSONException {
-    JSONObject o = new JSONObject(); JSONArray s = new JSONArray(); for (Opt x : ALL) if (x != BREATH && x != LENGTH) s.put(new JSONObject().put("key", x.key).put("label", x.label).put("names", new JSONArray(Arrays.asList(x.names))).put("at", index(x))); o.put("settings", s).put("volume", volume).put("max", loudest).put("muted", muted).put("away", Tap.before >= 0).put("awake", awake()).put("movie", movie).put("focus", focusState).put("timer", timer.state()).put("guest", prefs.getString("wifiName", "")).put("me", Me.picture(c).exists());
-    Music m = song; if (m != null) o.put("song", new JSONObject().put("title", m.title).put("artist", m.artist == null ? "" : m.artist).put("album", m.album == null ? "" : m.album).put("playing", m.playing).put("len", m.len).put("app", m.player.getPackageName()).put("cover", cover == null ? "" : Integer.toHexString(m.id().hashCode()) + Integer.toHexString(coverSum))); Walls w = Walls.me; Walls.Item i = w == null ? null : w.now; if (i != null) o.put("wall", new JSONObject().put("n", i.name).put("t", i.title)); o.put("accent", Ui.live & 0xFFFFFF).put("paired", Bravia.paired(c) || !Bravia.HERE).put("mac", mac()).put("app", newest()).put("front", front == null ? "" : front.equals("input") ? "Input" : label(front)); JSONArray a = new JSONArray(); android.content.pm.PackageManager pm = c.getPackageManager(); for (String p : open()) try { a.put(new JSONObject().put("pkg", p).put("label", pm.getApplicationLabel(pm.getApplicationInfo(p, 0)).toString())); } catch (Exception e) { /* it was uninstalled */ } return o.put("open", a);
+    JSONObject o = new JSONObject(); JSONArray s = new JSONArray(); for (Opt x : ALL) if (x != BREATH && x != LENGTH) s.put(new JSONObject().put("key", x.key).put("label", x.label).put("names", new JSONArray(Arrays.asList(x.names))).put("at", index(x))); o.put("settings", s).put("volume", volume).put("max", loudest).put("muted", muted).put("bright", Dim.bright(this)).put("away", Tap.before >= 0).put("awake", awake()).put("home", !Leave.gone(c)).put("setup", !Owner.known()).put("net", Link.state).put("movie", movie).put("focus", focusState).put("timer", timer.state()).put("guest", prefs.getString("wifiName", "")).put("me", Me.picture(c).exists());
+    Music m = song; if (m != null) o.put("song", new JSONObject().put("title", m.title).put("artist", m.artist == null ? "" : m.artist).put("album", m.album == null ? "" : m.album).put("playing", m.playing).put("len", m.len).put("app", m.player.getPackageName()).put("cover", cover == null ? "" : Integer.toHexString(m.id().hashCode()) + Integer.toHexString(coverSum))); Walls w = Walls.me; Walls.Item i = w == null ? null : w.now; if (i != null) o.put("wall", new JSONObject().put("n", i.name).put("t", i.title)); o.put("accent", Ui.live & 0xFFFFFF).put("paired", Bravia.paired(c) || !Bravia.HERE).put("full", Bravia.paired(c)).put("mac", mac()).put("app", newest()).put("front", front == null ? "" : front.equals("input") ? "Input" : label(front)); JSONArray a = new JSONArray(); android.content.pm.PackageManager pm = c.getPackageManager(); for (String p : open()) try { a.put(new JSONObject().put("pkg", p).put("label", pm.getApplicationLabel(pm.getApplicationInfo(p, 0)).toString())); } catch (Exception e) { /* it was uninstalled */ } return o.put("open", a);
   }
 }

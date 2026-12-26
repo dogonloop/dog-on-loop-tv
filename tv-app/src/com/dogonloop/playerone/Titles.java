@@ -33,6 +33,7 @@ final class Titles {
   /** One object per title, so what was learned about it in one place is known everywhere. */
   private Title same(Title t) { synchronized (known) { Title o = known.get(t.type + t.id); if (o == null) known.put(t.type + t.id, o = t); return o; } }
   /** Fresh lists every six hours. */
+  /** The internet is back. */ void again() { boolean any = false; for (Shelf s : shelves) any |= s.list.isEmpty(); if (any) { at = 0; refresh(); } }
   void refresh() {
     long t = android.os.SystemClock.elapsedRealtime(); if (at > 0 && t - at < 6 * 3_600_000L) return; at = t;
     for (Shelf s : shelves) work.execute(() -> { try { List<Title> l = s.src.equals("anime") ? anime("sort:TRENDING_DESC") : films(META + s.src + ".json", true); if (!l.isEmpty()) { s.list = l; write(cache(s), l); hub.ui.post(hub.changed); } } catch (Exception e) { android.util.Log.w("Titles", s.name + ": " + e); at = Math.min(at, android.os.SystemClock.elapsedRealtime() - 6 * 3_600_000L + 120_000); } });
