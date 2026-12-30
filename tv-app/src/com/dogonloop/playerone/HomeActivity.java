@@ -31,7 +31,7 @@ public class HomeActivity extends Activity {
     super.onResume(); if (ui.leave.stay) ui.leave.back(); if (!Leave.gone(this)) { Stay.on(this); ui.leave.done(); } else if (!ui.leave.open && !ui.setup.open) ui.leave.open(); top = this; showing = true; leaving = false; Hub.front = null; Live.poke(); MusicListener.back(null); ui.titles.back(); if (Gallery.waits()) ui.gallery.start(); main.removeCallbacks(tick); main.post(tick); ui.touch(); ui.scene.onResume(); ui.layers.run(true); if (((PowerManager) getSystemService(POWER_SERVICE)).isInteractive()) woke();
   }
   @Override protected void onPause() {
-    super.onPause(); showing = false; if (SystemClock.elapsedRealtime() - Music.stay < 4000 && !leaving) { Music.stay = 0; main.postDelayed(() -> Apps.start(this, new Intent(this, HomeActivity.class).putExtra("stay", 1)), 250); } leaving = false; Beat.stop(); main.removeCallbacks(tick); if (ui.opening == null) { ui.scene.onPause(); ui.layers.run(false); }
+    super.onPause(); showing = false; ui.walls.still(); if (SystemClock.elapsedRealtime() - Music.stay < 4000 && !leaving) { Music.stay = 0; main.postDelayed(() -> Apps.start(this, new Intent(this, HomeActivity.class).putExtra("stay", 1)), 250); } leaving = false; Beat.stop(); main.removeCallbacks(tick); if (ui.opening == null) { ui.scene.onPause(); ui.layers.run(false); }
   }
   @Override protected void onStop() { super.onStop(); stopShow(); ui.scene.onPause(); ui.layers.run(false); ui.home(); }
   /** An installer that has asked for the owner already passes the answers on, so the setup isn't shown. */

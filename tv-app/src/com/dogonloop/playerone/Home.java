@@ -3,7 +3,7 @@ import android.graphics.*;
 import java.util.*;
 /** Clock, coding stats, the dog, quick icons and the dock of apps that grows under the highlight. */
 final class Home {
-  static final int TRAY = 0, DOCK = 1, BAR = 2; private static final float TW = 150, TH = 84.4f, GAP = 14, CY = 396; private static final int[] TRAYS = {Icons.PHONE, Icons.HDMI, Icons.WIFI, Icons.PANEL, -1}; private static final String[] NAMES = {"Phone and cast", "HDMI and inputs", "Wi-Fi", "Quick panel", "My page"};
+  static final int TRAY = 0, DOCK = 1, BAR = 2, GOON = 3; private static final float TW = 150, TH = 84.4f, GAP = 14, CY = 396; private static final int[] TRAYS = {Icons.PHONE, Icons.HDMI, Icons.WIFI, Icons.PANEL, -1}; private static final String[] NAMES = {"Phone and cast", "HDMI and inputs", "Wi-Fi", "Quick panel", "My page"};
   static final Set<String> FILMS = new HashSet<>(Arrays.asList("com.google.android.youtube.tv", "com.netflix.ninja", "com.amazon.amazonvideo.livingroom", "in.startv.hotstar", "com.crunchyroll.crunchyroid", "com.sonyliv", "com.graymatrix.did", "com.plexapp.android", "org.xbmc.kodi", "org.videolan.vlc", "com.google.android.videos", "com.apple.atve.androidtv.appletv"));
   private final Ui u; private final float d; int zone = DOCK, at, tray = 3; private final Spring fx = new Spring(0, 240, .92f), scroll = new Spring(0, 130, 1); private final float[] tl = new float[5]; private float lit, shine, movie, turn, trayName; private String wall = ""; private float wallFor; private final Dog dog;
   Home(Ui u) { this.u = u; d = u.d; dog = new Dog(u); }
@@ -11,7 +11,7 @@ final class Home {
   List<Ui.Art> apps() { if (!u.hub.movie) return u.arts; if (films == null || from != u.arts) { from = u.arts; films = new ArrayList<>(); for (Ui.Art a : u.arts) if (FILMS.contains(a.app.pkg)) films.add(a); } return films; }
 
   void paint(Layers l, float dt, float a) {
-    po = Part.near(po, poster() ? 1 : 0, 6, dt); low = Part.near(low, zone == BAR ? 0 : 58, 11, dt); float pv = u.pv.v; Opening o = u.opening; aside = Part.near(aside, u.island.open ? 1 : 0, 10, dt); float whole = a;  a *= 1 - .82f * aside; movie = Part.near(movie, u.hub.movie ? 1 : 0, 6, dt); float rest = a * (1 - movie); l.push(0, -46 * pv * d, 1); left(l, dt, a, rest, o); right(l, dt, whole * (1 - .55f * aside), o); l.pop(); l.push(0, (70 * pv + low * po) * d, 1); dock(l, dt, whole * (1 - .45f * aside), o); l.pop(); if (u.hub.on(Hub.DOG)) dog.paint(l, dt, rest * (o == null ? 1 : Part.clamp(o.enter(8))), o == null ? 0 : 1 - o.enter(8));
+    po = Part.near(po, poster() ? 1 : 0, 6, dt); low = Part.near(low, zone == BAR ? 0 : 58, 11, dt); float pv = u.pv.v; Opening o = u.opening; aside = Part.near(aside, u.island.open ? 1 : 0, 10, dt); float whole = a;  a *= 1 - .82f * aside; movie = Part.near(movie, u.hub.movie ? 1 : 0, 6, dt); float rest = a * (1 - movie); l.push(0, -46 * pv * d, 1); left(l, dt, a, rest, o); right(l, dt, whole * (1 - .55f * aside), o); goon(l, dt, a, o); l.pop(); l.push(0, (70 * pv + low * po) * d, 1); dock(l, dt, whole * (1 - .45f * aside), o); l.pop(); if (u.hub.on(Hub.DOG)) dog.paint(l, dt, rest * (o == null ? 1 : Part.clamp(o.enter(8))), o == null ? 0 : 1 - o.enter(8));
   }
   private float aside, po, low = 58, big = 1; private final Spring side = new Spring(.5f, 60, 1); /** The big clock behind the character and little else, instead of everything at once. */ boolean poster() { return u.hub.on(Hub.STYLE); }
   private void left(Layers l, float dt, float a, float rest, Opening o) {
@@ -19,6 +19,15 @@ final class Home {
     l.push((1 - e1) * -240 * d, 0, .75f + .25f * e1, 48 * d, 130 * d, Part.clamp(e1) * (1 - po)); u.soft(l, o == null ? u.clock : o.clock(u.clock), 104, Type.light, 42, 150, -1, a, Layers.LEFT, 0); u.soft(l, u.date, 17, Type.regular, 49, 180, 0xFFE8ECF2, a, Layers.LEFT, 0); l.pop();
     if (po > .01f) time(l, dt, a * po * Part.clamp(e1), (1 - e1) * -90); rest *= 1 - po; GitView.Stats g = u.hub.git; if (g == null || rest < .004f) return; l.push((1 - e2) * -330 * d, 0, rest * Part.clamp(e2)); stats(l, g, 48, 204);
     l.pop();
+  }
+  private List<Seen.Spot> next = new ArrayList<>(); private int nat; private final float[] nl = new float[3]; private float nv;
+  /** What was started in the last weeks and isn't finished: up to three cards between the clock and the apps. */
+  private List<Seen.Spot> next() { List<Seen.Spot> l = new ArrayList<>(); if (poster() || !u.hub.on(Hub.GOON)) return l; int max = u.hub.git == null || u.hub.movie ? 3 : 2; long old = System.currentTimeMillis() - 21 * 86_400_000L; for (Seen.Spot s : Seen.get(u.act).list) if (l.size() < max && s.when > old) l.add(s); return l; }
+  private void goon(Layers l, float dt, float a, Opening o) {
+    List<Seen.Spot> now = next(); if (!now.isEmpty()) next = now; else if (zone == GOON) zone = DOCK; nv = Part.near(nv, now.isEmpty() ? 0 : 1, 7, dt); a *= nv * (o == null ? 1 : Part.clamp(o.enter(5))); if (a < .004f || next.isEmpty()) return; nat = Math.min(nat, next.size() - 1); float x0 = u.hub.git == null || u.hub.movie ? 48 : 334, y = 254, w = 224, h = 54;
+    for (int i = 0; i < next.size(); i++) { Seen.Spot s = next.get(i); boolean f = zone == GOON && nat == i && !u.island.open && u.front() == null; nl[i] = Part.near(nl[i], f ? 1 : 0, 15, dt); float k = nl[i], x = x0 + i * (w + 12); l.push(0, 0, 1 + .05f * k, (x + w / 2) * d, (y + h / 2) * d, a); u.glass(l, x, y, w, h, 14, 0x8C101318, 1); if (k > .01f) { l.shade(x * d, y * d, w * d, h * d, 14 * d, u.accent, k * .5f, 20 * d); u.box(l, x, y, w, h, 14, u.accent, k); }
+      Layers.Tex t = u.pics.get(l, s.face(), (int) (76 * d), (int) (43 * d), false); if (t != null) l.pic(t, (x + 6) * d, (y + 5.5f) * d, 76 * d, 43 * d, 9 * d, -1, 1); else u.icon(l, Icons.PLAY, x + 44, y + h / 2, 18, Ui.blend(-1, Ui.DARK, k), 1); if (s.len > 0) { u.box(l, x + 12, y + 41, 64, 3, 1.5f, 0x73000000, 1); u.box(l, x + 12, y + 41, Math.max(3, 64 * s.done()), 3, 1.5f, -1, 1); }
+      int c = Ui.blend(-1, Ui.DARK, k), c2 = Ui.blend(Ui.SUB, 0xFF23262E, k); String left = s.left(), sub = s.part.isEmpty() ? s.in().isEmpty() ? left : left.isEmpty() ? s.in() : left + ", " + s.in() : s.part; u.text(l, s.show, 13.5f, Type.medium, x + 92, y + 24, c, 1, Layers.LEFT, w - 102); u.text(l, sub, 11.5f, Type.regular, x + 92, y + 41, c2, 1, Layers.LEFT, w - 102); l.pop(); }
   }
   /** GitHub as a game: 100 contributions are one level. */
   void stats(Layers l, GitView.Stats g, float x0, float y0) {
@@ -62,12 +71,15 @@ final class Home {
       if (open.contains(t.app.pkg)) u.box(l, px[i] - 2.5f, y + h / 2 + 7, 5, 5, 2.5f, u.accent, 1); if (hot && g > .4f) u.soft(l, t.app.label, 13, Type.medium, px[i], y - h / 2 - 12, -1, (g - .4f) / .6f, Layers.CENTRE, 220); l.pop();
     }
   }
-  boolean holds() { return zone == DOCK; } void hold() { if (zone == DOCK && at < apps().size()) u.options(apps().get(at)); }
+  boolean holds() { return zone == DOCK || zone == GOON; } void hold() { if (zone == GOON) { if (nat < next.size()) { Seen.Spot s = next.get(nat); u.menu.show(s.show, Arrays.asList("Go on watching", "Remove it from here"), Arrays.asList(() -> go(s), () -> { Seen.get(u.act).drop(s); u.hub.changed.run(); })); } return; } if (zone == DOCK && at < apps().size()) u.options(apps().get(at)); }
+  private void up() { if (u.island.has()) u.island.open(); else { zone = TRAY; tray = 3; } }
+  private void go(Seen.Spot s) { u.sounds.drop(); String a = Seen.go(u.act, s); if (!a.equals("ok")) u.say(a); }
   void key(int k, int n) {
-    int was = zone * 100 + (zone == DOCK ? at : zone == TRAY ? tray : 0); List<Ui.Art> x = apps(); if (k == Ui.BACK) { zone = DOCK; at = 0; }
-    else if (zone == DOCK) { if (k == Ui.LEFT) at = Math.max(0, at - 1); else if (k == Ui.RIGHT) at = Math.min(Math.max(0, x.size() - 1), at + 1); else if (k == Ui.DOWN && n == 0) zone = BAR; else if (k == Ui.UP && n == 0) { if (u.island.has()) u.island.open(); else { zone = TRAY; tray = 3; } } else if (k == Ui.OK && at < x.size()) u.run(x.get(at)); }
+    int was = zone * 100 + (zone == DOCK ? at : zone == TRAY ? tray : zone == GOON ? nat : 0); List<Ui.Art> x = apps(); if (k == Ui.BACK) { zone = DOCK; at = 0; }
+    else if (zone == DOCK) { if (k == Ui.LEFT) at = Math.max(0, at - 1); else if (k == Ui.RIGHT) at = Math.min(Math.max(0, x.size() - 1), at + 1); else if (k == Ui.DOWN && n == 0) zone = BAR; else if (k == Ui.UP && n == 0) { if (!next().isEmpty()) { zone = GOON; nat = 0; } else up(); } else if (k == Ui.OK && at < x.size()) u.run(x.get(at)); }
+    else if (zone == GOON) { if (k == Ui.LEFT) nat = Math.max(0, nat - 1); else if (k == Ui.RIGHT) nat = Math.min(next.size() - 1, nat + 1); else if (k == Ui.DOWN && n == 0) zone = DOCK; else if (k == Ui.UP && n == 0) up(); else if (k == Ui.OK && nat < next.size()) go(next.get(nat)); }
     else if (zone == TRAY) { if (k == Ui.LEFT) { if (tray > 0) tray--; else if (u.island.has()) { zone = DOCK; u.island.open(); } } else if (k == Ui.RIGHT) tray = Math.min(4, tray + 1); else if (k == Ui.DOWN) zone = DOCK; else if (k == Ui.OK) { u.sounds.drop(); if (tray == 0) u.phone.open(); else if (tray == 1) u.sockets.open(); else if (tray == 2) u.act.wifi(); else if (tray == 3) u.quick.open(); else u.me.open(); } }
     else if (k == Ui.UP) zone = DOCK; else { u.bar.key(k, n); return; }
-    int now = zone * 100 + (zone == DOCK ? at : zone == TRAY ? tray : 0); if (now != was) { u.sounds.tick(); shine = 0; }
+    int now = zone * 100 + (zone == DOCK ? at : zone == TRAY ? tray : zone == GOON ? nat : 0); if (now != was) { u.sounds.tick(); shine = 0; }
   }
 }

@@ -36,7 +36,7 @@ public class MusicListener extends NotificationListenerService {
   }
   private static boolean on(PlaybackState s) { return s != null && s.getState() == PlaybackState.STATE_PLAYING; }
   /** Only music players are looked after. Video apps manage themselves. */
-  private static boolean cares(String p) { return p.matches(".*(spotify|youtube\\.tvmusic|gurbani|soundcloud|gaana|saavn|wynk|deezer|tidal|music).*"); }
+  private static boolean cares(String p) { return p.matches(".*(spotify|youtube\\.tvmusic|gurbani|soundcloud|gaana|saavn|jiobeats|hungama|tunein|airplay|wynk|deezer|tidal|music).*"); }
 
   private final class Ear extends MediaController.Callback {
     final MediaController x; boolean was; Ear(MediaController x) { this.x = x; was = on(x.getPlaybackState()); }
@@ -55,6 +55,14 @@ public class MusicListener extends NotificationListenerService {
   }
   /** The video that plays in this app, if it says so. */
   static String[] film(String pkg) { MusicListener m = me; if (m == null || cares(pkg)) return null; for (Ear e : m.ears.values()) { MediaMetadata d = e.x.getPackageName().equals(pkg) && on(e.x.getPlaybackState()) ? e.x.getMetadata() : null; CharSequence t = d == null ? null : d.getDescription().getTitle(); if (t == null || t.length() == 0) continue; String[] w = Titles.which(m, t.toString()); return w != null ? new String[]{w[0], w[1], pkg} : new String[]{t.toString(), "", pkg}; } return null; }
+  /** Pauses everything that plays. Main thread. True when something did. */
+  static boolean pause(String front) { MusicListener m = me; boolean did = false; if (m != null) for (Ear e : m.ears.values()) if (on(e.x.getPlaybackState())) { mine(); e.x.getTransportControls().pause(); did = true; } if (!did && front != null && Skips.films(front)) { did = true; Context c = Hub.get(m == null ? HomeActivity.ui().act : m).c; new Thread(() -> { if (!Hand.press(c, "Pause")) Bravia.press(c, "Pause"); }).start(); } return did; }
+  /** What this app plays, and where it is: show, part, place, length. Null when it doesn't say, and for live TV. */
+  static Object[] spot(String pkg) {
+    MusicListener m = me; if (m == null || cares(pkg)) return null;
+    for (Ear e : m.ears.values()) { PlaybackState s = e.x.getPlaybackState(); MediaMetadata d = e.x.getPackageName().equals(pkg) && on(s) ? e.x.getMetadata() : null; if (d == null) continue; long len = d.getLong(MediaMetadata.METADATA_KEY_DURATION), at = s.getPosition() + (long) ((SystemClock.elapsedRealtime() - s.getLastPositionUpdateTime()) * s.getPlaybackSpeed()); CharSequence t = d.getDescription().getTitle(), u = d.getDescription().getSubtitle(); if (t == null || t.length() == 0 || len < 240_000 || at < 60_000 || at > len) continue;
+      String a = t.toString().trim(), b = u == null ? "" : u.toString().trim(); if (!b.isEmpty() && a.matches("(?i)(s\\d+|e\\d+|season \\d|episode \\d|ep\\.? ?\\d).*")) { String x = a; a = b; b = x; } return new Object[]{a, b.equals(a) ? "" : b, at, len}; } return null;
+  }
   /** True while the person is in another app than home and the player itself. */
   private static boolean away(String p) { return !HomeActivity.showing && !p.equals(Hub.front); }
 

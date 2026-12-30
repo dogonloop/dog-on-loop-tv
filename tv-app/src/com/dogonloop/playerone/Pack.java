@@ -12,7 +12,7 @@ import org.json.*;
 /** The wallpapers have their own place on GitHub, so an update of the app stays small. They come in packs: a list says what is in which pack, a few packs load at the same time, and each wallpaper is there as soon as its part has arrived. */
 final class Pack {
   private static volatile boolean runs, fresh; private static volatile long looked, next; private static volatile int wrong; private static volatile String at = "main"; private static final Set<String> tried = ConcurrentHashMap.newKeySet();
-  /** The line is back: nothing has to wait for its next turn. */ static void again() { if (wrong > 0) next = 0; wrong = 0; if (!known) looked = 0; tried.clear(); } private static volatile boolean known;
+  /** The line is back: nothing has to wait for its next turn. */ static void again() { if (wrong > 0) next = 0; wrong = 0; if (!known) looked = 0; tried.clear(); } private static volatile boolean known; /** Somebody has just chosen one and is waiting. */ static void now() { next = 0; }
   /** Once a day: is there a new list? True when one has just come. */
   static boolean list(Context c, File dir) {
     long t = SystemClock.elapsedRealtime(); if (looked == 0 || t - looked > (known ? 24 * 3_600_000L : 600_000)) { looked = t; new Thread(() -> { try { String s = text(c, "walls.txt"); if (s.indexOf('|') < 0 || s.length() > 400_000) return; dir.mkdirs(); File f = new File(dir, "more.txt"), n = new File(dir, "more.new"); try (OutputStream o = new FileOutputStream(n)) { o.write(s.getBytes("UTF-8")); } known = true; if (n.renameTo(f)) fresh = true; } catch (Exception e) { Log.i("Pack", "no list: " + e.getClass().getSimpleName()); } }).start(); }

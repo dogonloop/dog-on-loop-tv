@@ -1,0 +1,157 @@
+tt0112870|Dilwale Dulhania Le Jayenge|1995|bollywood|6e6e0e08081e3e1e
+tt0169102|Lagaan|2001|bollywood|c0c3c4cbebfa82c0
+tt0292490|Dil Chahta Hai|2001|bollywood|1000243fbfb7ffff
+tt0248126|Kabhi Khushi Kabhie Gham...|2001|bollywood|3e3e1e1434a7cafc
+tt0238936|Devdas|2002|bollywood|3838743c3c1d1500
+tt0374887|Munna Bhai M.B.B.S.|2003|bollywood|cfde11cba98983e7
+tt0367110|Swades|2004|bollywood|0424163a1820f7ff
+tt0405508|Rang De Basanti|2006|bollywood|0010101393a7ffff
+tt0456144|Lage Raho Munna Bhai|2006|bollywood|70104f0f1f9ffff3
+tt0986264|Like Stars on Earth|2007|bollywood|f0e0e0e0e0e6f7ff
+tt1024943|Om Shanti Om|2007|bollywood|ffe0e6eeaea40000
+tt1093370|Jab We Met|2007|bollywood|d1d1e1c1d3d7c3f4
+tt1166100|Ghajini|2008|bollywood|1072505f7f5c0104
+tt0449994|Jodhaa Akbar|2008|bollywood|6e43e3e3e7e3c3c7
+tt1187043|3 Idiots|2009|bollywood|ffff8f8787071c00
+tt1188996|My Name Is Khan|2010|bollywood|00747c3c3c2c2c0c
+tt1620719|Dabangg|2010|bollywood|c3c3c3c3c7efdfe7
+tt1285241|Don 2|2011|bollywood|0880c0c1c7dfde07
+tt1562872|Zindagi Na Milegi Dobara|2011|bollywood|909e143c3cee6ced
+tt1839596|Rockstar|2011|bollywood|0026a7e7e7e7e7e2
+tt1954470|Gangs of Wasseypur|2012|bollywood|1e1e1f1f1f9c0560
+tt2082197|Barfi!|2012|bollywood|65236747076fc9e1
+tt2178470|Yeh Jawaani Hai Deewani|2013|bollywood|1032d2020b9f9fdf
+tt2356180|Bhaag Milkha Bhaag|2013|bollywood|67231f63e7f7e7b7
+tt1833673|Dhoom 3|2013|bollywood|83070707878f8f9f
+tt2338151|PK|2014|bollywood|00666670dbdfdfdb
+tt3390572|Haider|2014|bollywood|1f1f0f0f2fafe7ff
+tt3322420|Queen|2013|bollywood|fdf1e1ec8580888e
+tt3863552|Bajrangi Bhaijaan|2015|bollywood|83c7a7272f1f0f0f
+tt3735246|Bajirao Mastani|2015|bollywood|81c1c1c9cfef77ff
+tt2631186|Baahubali: The Beginning|2015|bollywood|0000147fc7e73f3f
+tt5074352|Dangal|2016|bollywood|c3e3c36f6d3f6d20
+tt4849438|Baahubali 2: The Conclusion|2017|bollywood|003034367e3e3e1c
+tt5935704|Padmaavat|2018|bollywood|7c70787819191903
+tt8239946|Tumbbad|2018|bollywood|0e0c7d3f3e3c3418
+tt8108198|Andhadhun|2018|bollywood|faf2f0fcfcfcfcff
+tt6452574|Sanju|2018|bollywood|0000c1e3e3e3ffff
+tt8291224|Uri: The Surgical Strike|2019|bollywood|240306181e01ffff
+tt2395469|Gully Boy|2019|bollywood|000000e1e1e7e7ff
+tt7430722|War|2019|bollywood|dbff9f970f0f0300
+tt10295212|Shershaah|2021|bollywood|fefc7c6430381904
+tt9389998|Pushpa: The Rise - Part 1|2021|bollywood|00000000287efeff
+tt10698680|K.G.F: Chapter 2|2022|bollywood|00001034ffff7f7e
+tt8178634|RRR|2022|bollywood|000046767e7e2f18
+tt9179430|Vikram|2022|bollywood|474747676f07dfff
+tt15327088|Kantara|2022|bollywood|38183c3838180404
+tt6277462|Brahmastra Part One: Shiva|2022|bollywood|fcfcfef070707000
+tt12844910|Pathaan|2023|bollywood|0107aeffebcfeb00
+tt15354916|Jawan|2023|bollywood|81818595e7e7e7ff
+tt13751694|Animal|2023|bollywood|0626275250527afe
+tt13927994|Salaar|2023|bollywood|62662607276f7e76
+tt15654328|Leo|2023|bollywood|34042c34321f1f1f
+tt12735488|Kalki 2898 AD|2024|bollywood|0060666666667e67
+tt27510174|Stree 2|2024|bollywood|41ddc1812b7f2f07
+tt16539454|Pushpa: The Rule - Part 2|2024|bollywood|00000000087d7f7f
+tt27922706|Chhaava|2025|bollywood|2163676e5e5a0606
+tt33014583|Dhurandhar|2025|bollywood|0040404064ecfefe
+tt5956100|Tiger Zinda Hai|2017|bollywood|ff8f8787c7c7077f
+tt0432637|Krrish|2006|bollywood|0000c2c3e7e7ee6e
+tt15501640|Drishyam 2|2022|bollywood|80a8a2a2b6e6a000
+tt6455162|Bhool Bhulaiyaa 2|2022|bollywood|1606061f0f1e1e3c
+tt7098658|Raazi|2018|bollywood|000078ffff7f7438
+tt13818368|Fighter|2024|bollywood|bfaf0307f7f8f800
+tt3148502|Tamasha|2015|bollywood|c08001cdc6f6ffff
+tt0133093|The Matrix|1999|hollywood|01010181e1e7ffff
+tt0234215|The Matrix Reloaded|2003|hollywood|0c0c0c0c2cde1000
+tt2911666|John Wick|2014|hollywood|37343401012736fc
+tt4425200|John Wick: Chapter 2|2017|hollywood|783c1c585b7e3400
+tt6146586|John Wick: Chapter 3 - Parabellum|2019|hollywood|2424347c7e7c7c3c
+tt10366206|John Wick: Chapter 4|2023|hollywood|c0e0e0e0e0f0f0e0
+tt1375666|Inception|2010|hollywood|0000083e3e3c7efe
+tt0816692|Interstellar|2014|hollywood|00033fff3f0f0300
+tt0468569|The Dark Knight|2008|hollywood|05050501091f3f63
+tt7286456|Joker|2019|hollywood|0206070707070707
+tt1877830|The Batman|2022|hollywood|00000000c1dfdfff
+tt1856101|Blade Runner 2049|2017|hollywood|00004043f3fefcf8
+tt1160419|Dune: Part One|2021|hollywood|00ffff838195a166
+tt15239678|Dune: Part Two|2024|hollywood|f8f8fb4766361400
+tt1392190|Mad Max: Fury Road|2015|hollywood|ff83d3ff371d0000
+tt0172495|Gladiator|2000|hollywood|0607573737370404
+tt0137523|Fight Club|1999|hollywood|0e06666776774434
+tt0110912|Pulp Fiction|1994|hollywood|763e0e8e4e6c64ec
+tt0068646|The Godfather|1972|hollywood|0010181818181818
+tt0086250|Scarface|1983|hollywood|00081c3c3c3c1818
+tt0120737|The Lord of the Rings: The Fellowship of the Ring|2001|hollywood|c2e0e0f2c0607c7e
+tt0167261|The Lord of the Rings: The Two Towers|2002|hollywood|002000f0f0f0f0f0
+tt0167260|The Lord of the Rings: The Return of the King|2003|hollywood|00000032f1feffff
+tt0076759|Star Wars: Episode IV - A New Hope|1977|hollywood|3af6bc30be040400
+tt0080684|Star Wars: Episode V - The Empire Strikes Back|1980|hollywood|008cdcfcfcf83000
+tt0499549|Avatar|2009|hollywood|00007026fe7f3c5e
+tt1630029|Avatar: The Way of Water|2022|hollywood|fff7702414141010
+tt15398776|Oppenheimer|2023|hollywood|81c1c3c3e77e1800
+tt1745960|Top Gun: Maverick|2022|hollywood|c0c0c0e0e0e0e0e0
+tt6723592|Tenet|2020|hollywood|0060f0e4e4fcfefe
+tt0780504|Drive|2011|hollywood|004666ff1e1e1200
+tt1104001|Tron: Legacy|2010|hollywood|387f7f3c3c381818
+tt0266697|Kill Bill: Vol. 1|2003|hollywood|000081e7e7efefff
+tt1853728|Django Unchained|2012|hollywood|e7c7c3c7e7e7e7f7
+tt0993846|The Wolf of Wall Street|2013|hollywood|40428301bf7f7a10
+tt0325980|Pirates of the Caribbean: The Curse of the Black Pearl|2003|hollywood|0052567677763410
+tt0107290|Jurassic Park|1993|hollywood|000018fbfe6e6c3c
+tt0103064|Terminator 2: Judgment Day|1991|hollywood|68a8f8f030313118
+tt0078748|Alien|1979|hollywood|0070f8fcfc783000
+tt0416449|300|2006|hollywood|101c1c0e0e8eaeee
+tt1596343|Fast Five|2011|hollywood|3002021011ddffff
+tt16311594|F1: The Movie|2025|hollywood|00191b1b3f7f3800
+tt4912910|Mission: Impossible - Fallout|2018|hollywood|787818393b3b39ff
+tt2382320|No Time to Die|2021|hollywood|00030307474fdfff
+tt2379713|Spectre|2015|hollywood|303e0f3f3f3f0901
+tt3397884|Sicario|2015|hollywood|81109001079f9fdf
+tt1392214|Prisoners|2013|hollywood|000000347e667674
+tt0113277|Heat|1995|hollywood|c1d1f5b7f787c501
+tt1950186|Ford v Ferrari|2019|hollywood|03034b6363277fff
+tt3890160|Baby Driver|2017|hollywood|e3e1e9c1e9ebf3f3
+tt3783958|La La Land|2016|hollywood|0000070f377f7ff8
+tt0111161|The Shawshank Redemption|1994|hollywood|6a7a7a7e6e8c8400
+tt0109830|Forrest Gump|1994|hollywood|ffc3e3c3c1c3efef
+tt0114369|Se7en|1995|hollywood|f0c0c1c1e7e7c787
+tt0361748|Inglourious Basterds|2009|hollywood|0000c1b6d7fff300
+tt0944947|Game of Thrones|2011|series|18180000f8ffffff
+tt11198330|House of the Dragon|2022|series|1bff7e3c3c180000
+tt0903747|Breaking Bad|2008|series|3e7e7e7e3e300008
+tt3032476|Better Call Saul|2015|series|0000fbebebe3f386
+tt2442560|Peaky Blinders|2013|series|0000c28280f2fc7c
+tt4574334|Stranger Things|2016|series|0020787c7c7c7c3c
+tt2306299|Vikings|2013|series|00b0f09090daffff
+tt5180504|The Witcher|2019|series|000038fdfdffff1c
+tt3581920|The Last of Us|2023|series|000083a3b3bbb333
+tt8111088|The Mandalorian|2019|series|00000066a7e7ff7c
+tt5753856|Dark|2017|series|00c3ffff7e5a0000
+tt6468322|Money Heist|2017|series|1824243c3d3d3d18
+tt10919420|Squid Game|2021|series|00003c7e7e7e7c70
+tt1190634|The Boys|2019|series|000000306c7effff
+tt13443470|Wednesday|2022|series|009888d0f8f8f870
+tt7366338|Chernobyl|2019|series|8001276767f7ffff
+tt11126994|Arcane|2021|series|0f0f07070707070f
+tt1475582|Sherlock|2010|series|0041c0c0fbff5b1e
+tt2707408|Narcos|2015|series|f0f0f0f0f0703020
+tt4052886|Lucifer|2016|series|d8f8cc84a4b4b4fc
+tt1520211|The Walking Dead|2010|series|006428183cfff8f8
+tt2356777|True Detective|2014|series|4c4c0c889ed696f2
+tt0475784|Westworld|2016|series|2181814143f3fbff
+tt4158110|Mr. Robot|2015|series|c3c3e3e7e7e7fee0
+tt2085059|Black Mirror|2011|series|1c9183009a913c3c
+tt11280740|Severance|2022|series|0000c4a666f6fffe
+tt12637874|Fallout|2024|series|808102c3f3f3f3fb
+tt11737520|One Piece|2023|series|002084cefedcfcf8
+tt6473300|Mirzapur|2018|series|0018b8f0f0f0e000
+tt9544034|The Family Man|2019|series|df00089c1c2ea363
+tt12392504|Scam 1992: The Harshad Mehta Story|2020|series|002276ac6fe46478
+tt12004706|Panchayat|2020|series|0838f0f0f0f0f038
+tt15477488|Farzi|2023|series|af0f0f0f005e00fc
+tt9680440|Paatal Lok|2020|series|7e3e7e3e26000818
+tt15471900|Rana Naidu|2023|series|383c1c3e7c1c1c18
+tt9140554|Loki|2021|series|cf870707070f0fff
+tt4786824|The Crown|2016|series|0103030707040606
+tt0455275|Prison Break|2005|series|0010080c1c0e1e1e

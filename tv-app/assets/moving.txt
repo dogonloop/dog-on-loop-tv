@@ -1,0 +1,18 @@
+earth-nile|Earth · The Nile at Night|NASA
+earth-lights|Earth · City Lights|NASA
+earth-aurora|Earth · Aurora|NASA
+earth-moonlight|Earth · By Moonlight|NASA
+earth-sunrise|Earth · Sun over the Edge|NASA
+earth-clouds|Earth · Sea of Clouds|NASA
+earth-coast|Earth · Coast and Desert|NASA
+earth-window|Earth · Through the Window|NASA
+sun-alive|The Sun · Alive|NASA, Solar Dynamics Observatory
+yosemite-rainbow|Yosemite · Rainbow in the Mist|National Park Service
+yosemite-fall|Yosemite · The Upper Fall|National Park Service
+yosemite-vernal|Yosemite · Vernal Fall|National Park Service
+yosemite-spring|Yosemite · Falls in Spring|National Park Service
+yosemite-river|Yosemite · The Quiet River|National Park Service
+yosemite-valley|Yosemite · The Valley|National Park Service
+yosemite-lake|Yosemite · Mountain Lake|National Park Service
+yosemite-autumn|Yosemite · Autumn Stream|National Park Service
+yosemite-rapids|Yosemite · White Water|National Park Service

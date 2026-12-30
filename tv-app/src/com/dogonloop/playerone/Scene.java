@@ -29,6 +29,8 @@ final class Scene implements SurfaceHolder.Callback2, Runnable {
     + "k*=(1.-f)*(1.+.04*sin(t*.5+s.x*3.)+bolt);float o=smoothstep(0.,.35,open*1.5-length((s-.5)*vec2(1.,.62)));sh=vec4(base+tint*(r+max(0.,lit)*.16)+haze.rgb*f*mix(1.,.45,fade),k*(1.+lit*.95))*dim*o;gl_Position=vec4(s.x*2.-1.,1.-s.y*2.,0.,1.);}";
   private static final String MP = "precision mediump float;uniform sampler2D a;varying highp vec2 uv;varying vec4 sh;";
   private static final String WALL_F = "#ifdef GL_FRAGMENT_PRECISION_HIGH\n#define H highp\n#else\n#define H mediump\n#endif\n" + MP + "void main(){H float n=fract(dot(gl_FragCoord.xy,vec2(.7548777,.5698403)));gl_FragColor=vec4(texture2D(a,uv).rgb*sh.a+sh.rgb+(n-.5)*.0042,1.);}";
+  /** The same for a picture that moves. */
+  private static final String FILM_V = WALL_V.replace("uniform vec4 zo;", "uniform mat4 st;uniform vec4 zo;").replace("uv=p;", "uv=(st*vec4(p.x,1.-p.y,0.,1.)).xy;"), FILM_F = "#extension GL_OES_EGL_image_external : require\n" + WALL_F.replace("uniform sampler2D a;", "uniform samplerExternalOES a;");
   /** The next picture arrives in depth order over the old one: the character steps forward first, then the world behind. */
   private static final String SWAP_F = MP + "varying float z;uniform float k;void main(){vec3 n=texture2D(a,uv).rgb;float q=(1.-z)*.5+(1.-dot(n,vec3(.3,.6,.1)))*.14,m=smoothstep(q,q+.32,k);gl_FragColor=vec4((n*(m+m*(1.-m)*.8))*sh.a+sh.rgb*m,m);}";
   /** Only the character, drawn again over whatever should be behind them. */
@@ -69,7 +71,7 @@ final class Scene implements SurfaceHolder.Callback2, Runnable {
     Prog g = new Prog(); int p = g.id = glCreateProgram(); for (int i = 0; i < 2; i++) { int s = glCreateShader(i == 0 ? GL_VERTEX_SHADER : GL_FRAGMENT_SHADER); glShaderSource(s, i == 0 ? v : f); glCompileShader(s); int[] ok = new int[1]; glGetShaderiv(s, GL_COMPILE_STATUS, ok, 0); if (ok[0] == 0) Log.e("Scene", glGetShaderInfoLog(s) + "\n" + (i == 0 ? v : f)); glAttachShader(p, s); }
     boolean own = v.contains("attribute vec2 p"); glBindAttribLocation(p, 0, own ? "p" : "a"); glBindAttribLocation(p, 1, own ? "a" : v.contains("attribute vec4 c") ? "c" : "h"); glBindAttribLocation(p, 2, "e"); glLinkProgram(p); return g;
   }
-  private Prog wall, swapping, cut, flow, screen, soft, pic, dot, spark, live; private float lifeA; private final Batch batch;
+  private Prog wall, filmed, swapping, cut, flow, screen, soft, pic, dot, spark, live; private float lifeA; private final Batch batch;
 
   // ---- one wallpaper on the graphics chip
   /** A picture made ready on a worker thread. */
@@ -132,6 +134,17 @@ final class Scene implements SurfaceHolder.Callback2, Runnable {
   void open(float k, boolean now) { openTo = k; if (now) open = k; }
   void sparks(float[] points) { sparkIn = points; } void sparks(float k, float write, float out) { sparkK = k; sparkW = write; sparkOut = out; } void second(int c) { second = c; }
 
+  // ---- a wallpaper that moves
+  interface Ready { void on(SurfaceTexture t); } private volatile Ready filmFor; private volatile boolean filmAsk; private final java.util.concurrent.atomic.AtomicInteger fresh = new java.util.concurrent.atomic.AtomicInteger(); private SurfaceTexture filmIn, filmOld; /** The player of the picture on the screen has stopped. */ private boolean filmDone; private int filmTex, filmSlot = -1; private final float[] filmAt = new float[16];
+  /** Asks for something to draw a film on, or ends it with null. Only while no wallpaper is changing. */ void film(Ready r) { filmFor = r; filmAsk = true; }
+  /** The player has let go of it. */ void free(SurfaceTexture t) { gone.add(t); }
+  private void noFilm() { filmSlot = -1; if (filmIn != null && filmDone) filmIn.release(); filmIn = null; filmDone = false; if (filmOld != null) filmOld.release(); filmOld = null; }
+  private void films() {
+    if (filmAsk) { filmAsk = false; Ready r = filmFor; if (r == null) noFilm(); else { if (filmTex == 0) { int[] x = new int[1]; glGenTextures(1, x, 0); filmTex = x[0]; int k = GLES11Ext.GL_TEXTURE_EXTERNAL_OES; glBindTexture(k, filmTex); glTexParameteri(k, GL_TEXTURE_MIN_FILTER, GL_LINEAR); glTexParameteri(k, GL_TEXTURE_MAG_FILTER, GL_LINEAR); glTexParameteri(k, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE); glTexParameteri(k, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE); } fresh.set(0); if (filmIn != null) { if (filmOld != null) filmOld.release(); filmOld = filmDone ? filmIn : null; /* its last picture stays until the new film has begun */ } filmDone = false; SurfaceTexture t = new SurfaceTexture(filmTex); t.setOnFrameAvailableListener(x -> fresh.incrementAndGet(), new android.os.Handler(android.os.Looper.getMainLooper())); filmIn = t; r.on(t); } }
+    if (filmIn != null && fresh.get() > 0) try { fresh.set(0); glActiveTexture(GL_TEXTURE0); filmIn.updateTexImage(); filmIn.getTransformMatrix(filmAt); if (filmOld != null) { filmOld.release(); filmOld = null; } if (filmSlot < 0 && mix >= 1 && row < 0 && cur >= 0) filmSlot = cur; } catch (RuntimeException e) { noFilm(); }
+    if (filmSlot >= 0 && filmSlot != cur) noFilm();
+  }
+
   // ---- drawing thread
   private static int buffer(int kind, Buffer b, int bytes) { int[] x = new int[1]; glGenBuffers(1, x, 0); glBindBuffer(kind, x[0]); glBufferData(kind, bytes, b.position(0), GL_STATIC_DRAW); return x[0]; }
   private static FloatBuffer floats(float[] f) { FloatBuffer b = ByteBuffer.allocateDirect(f.length * 4).order(ByteOrder.nativeOrder()).asFloatBuffer(); b.put(f); return b; }
@@ -143,8 +156,8 @@ final class Scene implements SurfaceHolder.Callback2, Runnable {
   /** Whether this chip can read the big wallpapers. */ static volatile boolean astc = true, known; private static boolean flat3d;
   private void made() {
     String able = glGetString(GL_EXTENSIONS); astc &= able == null || able.contains("texture_compression_astc"); known = true; int[] vt = new int[1]; glGetIntegerv(GL_MAX_VERTEX_TEXTURE_IMAGE_UNITS, vt, 0); flat3d = vt[0] < 2;
-    wall = program(WALL_V, WALL_F); swapping = program(WALL_V, SWAP_F); cut = program(WALL_V, CUT_F); flow = program(FLOW_V, FLOW_F); screen = program(SCREEN_V, SCREEN_F); glUseProgram(flow.id); flow.i("la", 0); flow.i("ha", 1); soft = program(FLOW_V, SOFT_F); pic = program(PIC_V, PIC_F); dot = program(DOT_V, DOT_F); spark = program(SPARK_V, SPARK_F); live = program(Life.V, Life.F);
-    for (Prog p : new Prog[]{wall, swapping, cut}) { glUseProgram(p.id); p.i("a", 0); p.i("d", 1); } glUseProgram(dot.id); dot.i("d", 1);
+    filmTex = 0; filmSlot = -1; filmIn = filmOld = null; filmDone = false; String ext = able == null ? "" : able; filmed = ext.contains("OES_EGL_image_external") ? program(FILM_V, FILM_F) : null; wall = program(WALL_V, WALL_F); swapping = program(WALL_V, SWAP_F); cut = program(WALL_V, CUT_F); flow = program(FLOW_V, FLOW_F); screen = program(SCREEN_V, SCREEN_F); glUseProgram(flow.id); flow.i("la", 0); flow.i("ha", 1); soft = program(FLOW_V, SOFT_F); pic = program(PIC_V, PIC_F); dot = program(DOT_V, DOT_F); spark = program(SPARK_V, SPARK_F); live = program(Life.V, Life.F);
+    if (filmed != null) { glUseProgram(filmed.id); filmed.i("a", 0); } for (Prog p : new Prog[]{wall, swapping, cut}) { glUseProgram(p.id); p.i("a", 0); p.i("d", 1); } glUseProgram(dot.id); dot.i("d", 1);
     quad = buffer(GL_ARRAY_BUFFER, floats(new float[]{0, 0, 1, 0, 0, 1, 1, 1}), 32); Random q = new Random(11); float[] o = new float[DOTS * 5]; for (int i = 0; i < DOTS; i++) { o[i * 5] = q.nextFloat(); o[i * 5 + 1] = q.nextFloat(); o[i * 5 + 2] = .5f + q.nextFloat(); o[i * 5 + 3] = .4f + q.nextFloat(); o[i * 5 + 4] = q.nextFloat() * 6.28f; } dots = buffer(GL_ARRAY_BUFFER, floats(o), o.length * 4);
     for (Slot z : slot) { z.tex = texture(); z.deep = texture(); z.blur = texture(); z.points = z.index = z.count = z.life = z.lights = 0; z.has = false; } art[0] = texture(); art[1] = texture(); flowTex = texture(); fbo = target(flowTex, FW, FH); lut = texture(); halo = texture(); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_MIRRORED_REPEAT); glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_MIRRORED_REPEAT); shift = Math.min(shift, .999f); softTex = texture(); softFbo = target(softTex, BW, BH);
     flat = texture(); ByteBuffer g = ByteBuffer.allocateDirect(4); g.put((byte) 128).put((byte) 0).put((byte) 0).put((byte) 255).position(0); glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, 1, 1, 0, GL_RGBA, GL_UNSIGNED_BYTE, g);
@@ -157,7 +170,7 @@ final class Scene implements SurfaceHolder.Callback2, Runnable {
     long now = System.nanoTime(); float dt = last == 0 ? .0167f : Math.min(.05f, (now - last) / 1e9f), real = last == 0 ? 0 : (now - last) / 1e6f; last = now; clock += dt; float t = (float) (clock % 7200);
     pace += (Math.min(100, real) - pace) * .12f; frames++; if (real > 25) late++; worst = Math.max(worst, real);
     if (now - fpsAt > 3_000_000_000L) { if (fpsAt > 0 && Log.isLoggable("Scene", Log.DEBUG)) Log.i("Scene", String.format(Locale.US, "%.1f fps, %d late, worst %.0f ms, work %.1f, swap %.1f, %d pieces in %d steps", frames * 1e9 / (now - fpsAt), late, worst, cpu / 1e6 / frames, wait / 1e6 / frames, show.n, batch.calls)); fpsAt = now; frames = late = 0; worst = 0; cpu = wait = 0; }
-    ticks++; pull(dt); float k2 = 1 - (float) Math.exp(-dt * 2.2), k3 = 1 - (float) Math.exp(-dt * 3), k7 = 1 - (float) Math.exp(-dt * 7);
+    ticks++; pull(dt); films(); float k2 = 1 - (float) Math.exp(-dt * 2.2), k3 = 1 - (float) Math.exp(-dt * 3), k7 = 1 - (float) Math.exp(-dt * 7);
     fade = to(fade, shade, k3); mus = to(mus, musicOn ? 1 : 0, k3); fu = to(fu, full ? 1 : 0, k7); ly = to(ly, words && full ? 1 : 0, k7); dim = to(dim, dimTo, k7); pan = to(pan, panTo, k3); tilt = to(tilt, tiltTo, k3); lx = to(lx, lxTo, k7); lyy = to(lyy, lyTo, k7); ls = to(ls, lsTo * Math.min(1, depth * 1.4f), k3); lr = to(lr, fade > .5f ? 2.2f : .9f, k3); pop = to(pop, 0, k2); flash = to(flash, 0, k7); depth = to(depth, depthTo, k3); open = to(open, openTo, k2);
     float hit = beatIn; beatIn = Math.max(0, hit - dt * 6); beat += (hit - beat) * (1 - (float) Math.exp(-dt * (hit > beat ? 34 : 7)));
     rgb(accent, tintTo, 0); for (int i = 0; i < 3; i++) tint[i] = to(tint[i], tintTo[i], k3); int hz = hazeIn; if (hz != 0) rgb(hz, hazeTo, 0); hazeTo[3] = hz == 0 ? 0 : .22f; for (int i = 0; i < 4; i++) haze[i] = to(haze[i], hazeTo[i], k3);
@@ -199,10 +212,10 @@ final class Scene implements SurfaceHolder.Callback2, Runnable {
     float[] sp = sparkIn; if (sp != null) { sparkIn = null; if (sparks != 0) glDeleteBuffers(1, new int[]{sparks}, 0); sparks = buffer(GL_ARRAY_BUFFER, floats(sp), sp.length * 4); sparkN = sp.length / 5; }
   }
   private void set(Prog p, float t, float closer) { glUseProgram(p.id); p.f("zo", zo[0] * closer, zo[1] * closer, zo[2], zo[3]); p.f("t", t); p.f("fade", fade); p.f("dim", dim); p.f("rays", .10f); p.f("bolt", bolt); p.f("open", open); p.f("tint", tint[0], tint[1], tint[2]); p.f("haze", haze[0], haze[1], haze[2], haze[3]); p.f("off", offX, offY); p.f("lt", lx, lyy, ls, lr); p.f("live", Math.min(1, depth)); }
-  private void net(Slot s) { bind(0, s.tex); glBindBuffer(GL_ARRAY_BUFFER, s.points); glEnableVertexAttribArray(1); glVertexAttribPointer(0, 2, GL_UNSIGNED_SHORT, true, 8, 0); glVertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, true, 8, 4); glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, s.index); glDrawElements(GL_TRIANGLES, s.count, GL_UNSIGNED_SHORT, 0); glDisableVertexAttribArray(1); }
+  private void net(Slot s) { bind(0, s.tex); mesh(s); } private void mesh(Slot s) { glBindBuffer(GL_ARRAY_BUFFER, s.points); glEnableVertexAttribArray(1); glVertexAttribPointer(0, 2, GL_UNSIGNED_SHORT, true, 8, 0); glVertexAttribPointer(1, 4, GL_UNSIGNED_BYTE, true, 8, 4); glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, s.index); glDrawElements(GL_TRIANGLES, s.count, GL_UNSIGNED_SHORT, 0); glDisableVertexAttribArray(1); }
   private int deep(Slot s) { return s.has ? s.deep : flat; }
   private void wallpaper(float t) {
-    set(wall, t, 1); net(slot[cur]); if (mix >= 1) return; set(swapping, t, 1 - .11f * (1 - mix) * (1 - mix)); swapping.f("k", mix * mix * (3 - 2 * mix)); glEnable(GL_BLEND); glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA); net(slot[next]); glDisable(GL_BLEND);
+    if (filmSlot == cur && filmed != null) { set(filmed, t, 1); glUniformMatrix4fv(filmed.u("st"), 1, false, filmAt, 0); glActiveTexture(GL_TEXTURE0); glBindTexture(GLES11Ext.GL_TEXTURE_EXTERNAL_OES, filmTex); mesh(slot[cur]); } else { set(wall, t, 1); net(slot[cur]); } if (mix >= 1) return; set(swapping, t, 1 - .11f * (1 - mix) * (1 - mix)); swapping.f("k", mix * mix * (3 - 2 * mix)); glEnable(GL_BLEND); glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA); net(slot[next]); glDisable(GL_BLEND);
   }
   /** The small lights and the mist that belong to this picture. */
   private void life(float t) {
@@ -263,7 +276,7 @@ final class Scene implements SurfaceHolder.Callback2, Runnable {
     x.up = null; if (x.own) b.recycle(); return n;
   }
   private void menus(float t) {
-    for (Object o; (o = gone.poll()) != null; ) { if (o instanceof Layers.Sheet) { Layers.Sheet s = (Layers.Sheet) o; del[0] = s.id; s.id = 0; } else { Layers.Tex x = (Layers.Tex) o; x.up = null; del[0] = x.id; x.id = 0; } if (del[0] != 0) glDeleteTextures(1, del, 0); }
+    for (Object o; (o = gone.poll()) != null; ) { if (o instanceof SurfaceTexture) { if (o == filmIn) filmDone = true; else ((SurfaceTexture) o).release(); continue; } if (o instanceof Layers.Sheet) { Layers.Sheet s = (Layers.Sheet) o; del[0] = s.id; s.id = 0; } else { Layers.Tex x = (Layers.Tex) o; x.up = null; del[0] = x.id; x.id = 0; } if (del[0] != 0) glDeleteTextures(1, del, 0); }
     glActiveTexture(GL_TEXTURE0); int budget = 1_600_000; boolean ready = true; Layers.Frame f = show; for (int i = 0, n = f.n * 3; i < n; i++) { Layers.Tex x = f.tex[i]; if (x == null || x.up == null) continue; if (budget > 0) budget -= send(x); else ready = false; }
     while (budget > 700_000) { Layers.Tex x = warm.poll(); if (x == null) break; if (x.up != null) budget -= send(x); } time = t; batch.draw(f, t, softTex, ready, W, H, stop);
   }

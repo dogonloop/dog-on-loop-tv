@@ -9,7 +9,7 @@ final class Dim {
   static final int LOW = 10; /** The black screen stays really black. */ static volatile boolean black; private static View layer; private static float a, r, g, b; private static boolean asked; private static android.animation.ValueAnimator run;
   static int bright(Hub h) { return Math.max(LOW, Math.min(100, h.prefs.getInt("bright", 100))); }
   /** How the layer looks: how much it covers, and its colour. */
-  private static float[] want(Hub h) { boolean n = h.on(Hub.NIGHT); float through = bright(h) / 100f * (n ? .487f : 1), add = n && !black ? bright(h) / 100f : 0; through = Math.max(.07f, through); float k = 1 - through; return new float[]{k, k < .01f ? 0 : 15.4f * add / k, k < .01f ? 0 : 6.6f * add / k, k < .01f ? 0 : .7f * add / k}; }
+  private static float[] want(Hub h) { boolean n = h.on(Hub.NIGHT); float now = bright(h) / 100f * Night.light, through = now * (n ? .487f : 1), add = n && !black ? now : 0; through = Math.max(.07f, through); float k = 1 - through; return new float[]{k, k < .01f ? 0 : 15.4f * add / k, k < .01f ? 0 : 6.6f * add / k, k < .01f ? 0 : .7f * add / k}; }
   /** For screens that have to do it themselves. 0 when the layer does it for all of them, or when there is nothing to do. */
   static int inside(Hub h) { if (layer != null) return 0; float[] w = want(h); return Color.argb(Math.round(w[0] * 255), Math.round(w[1]), Math.round(w[2]), Math.round(w[3])); }
   static void set(Hub h, int v) { h.prefs.edit().putInt("bright", Math.max(LOW, Math.min(100, v))).apply(); h.ui.post(() -> { apply(h.c); h.changed.run(); }); Live.poke(); ask(h); }

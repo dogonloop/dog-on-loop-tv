@@ -152,6 +152,9 @@ final class Titles {
   private void add(Map<String, Where> w, String app, String how, String uri) {
     Where x = new Where(); x.pkg = pkg(app); x.here = here(x.pkg); String n = app.replaceAll("(?i) (amazon )?channel$", ""); boolean on = !n.equals(app), sub = how.contains("Subscription"); x.app = x.pkg.contains("amazonvideo") ? "Prime Video" : n; x.extra = on || !sub && how.matches("(?i).*\\b(rent|buy)\\b.*"); x.how = on ? "Needs the " + n + " add-on" : sub ? "" : how.equalsIgnoreCase("ads") ? "With ads" : how.replace(", ", " or ").trim(); x.uri = uri; String k = x.pkg.isEmpty() ? app : x.pkg; Where o = w.get(k); if (o == null || o.extra && !x.extra || o.extra == x.extra && !o.uri.startsWith("intent:") && uri.startsWith("intent:")) w.put(k, x);
   }
+  /** The page of a show inside one app, its artwork and its real name. Not on the main thread. */
+  String[] place(String name, String pkg) { try { Title t = best(name, true); if (t == null) return null; if (t.where == null) { t.asked = true; look(t); } String u = ""; if (t.where != null) for (Where w : t.where) if (w.here && w.pkg.equals(pkg)) u = w.uri; return new String[]{t.back, u, t.name}; } catch (Exception e) { return null; } }
+  /** Opens a page that place() has found, or only the app. */ static boolean open(Context c, String pkg, String uri) { if (me == null || uri.isEmpty()) { Music.makeRoom(c); return Apps.open(c, pkg); } Where w = new Where(); w.here = true; w.pkg = pkg; w.uri = uri; return me.open(w); }
   /** Opens the exact film or episode in its own app. */
   boolean open(Where w) {
     if (!w.here) return !w.pkg.isEmpty() && Apps.link(c, "market://details?id=" + w.pkg); tried = w.pkg; triedAt = android.os.SystemClock.elapsedRealtime(); Music.makeRoom(c);

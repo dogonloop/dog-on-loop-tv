@@ -13,9 +13,9 @@ final class Apps {
   /** Which group an app belongs to: known apps first, then what the app says about itself. */
   static int group(App a) {
     String p = a.pkg, l = a.label.toLowerCase(Locale.ROOT);
-    if (p.matches(".*(youtube\\.tvmusic|spotify|google\\.android\\.music|gurbani|soundcloud|gaana|saavn|wynk).*") || l.equals("music")) return 1;
+    if (p.matches(".*(youtube\\.tvmusic|spotify|google\\.android\\.music|gurbani|soundcloud|gaana|saavn|jiobeats|amazon\\.music|hungama|tunein|tidal|deezer|wynk).*") || l.equals("music")) return 1;
     if (p.matches(".*(youtube|netflix|amazonvideo|hotstar|crunchyroll|sonyliv|graymatrix|twitch|rbtv|ptc_|android\\.videos|plexapp|mxtech|aha|sunnxt|mubi|discovery).*")) return 0;
-    if (p.matches(".*(tvwebbrowser|videolan|xbmc|airscreen|browser|opera).*") || l.matches("(album|video|screen mirroring|internet browser|.*cast.*)")) return 2;
+    if (p.matches(".*(tvwebbrowser|videolan|xbmc|airscreen|airplay|browser|opera).*") || l.matches("(album|video|screen mirroring|internet browser|.*cast.*)")) return 2;
     ApplicationInfo i = a.info.activityInfo.applicationInfo; if (p.contains("play.games") || (i.flags & ApplicationInfo.FLAG_IS_GAME) != 0) return 3;
     if (android.os.Build.VERSION.SDK_INT >= 26) { if (i.category == ApplicationInfo.CATEGORY_GAME) return 3; if (i.category == ApplicationInfo.CATEGORY_VIDEO) return 0; if (i.category == ApplicationInfo.CATEGORY_AUDIO) return 1; } return 4;
   }

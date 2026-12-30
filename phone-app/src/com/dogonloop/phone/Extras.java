@@ -34,6 +34,23 @@ final class Extras {
   }
   private void soon() { m.root.postDelayed(() -> { if (m.sheet.isOpen() && m.sheetKind.equals("timer")) timer(); }, 350); } private void say(String s) { m.tv.command(s, a -> { if (a != null && a.startsWith("The TV didn't")) m.toast(a, null, null); }); }
 
+  // ---- good night
+  void night() {
+    if (!there()) return; if (!m.tv.hub.has("night")) { m.toast("The TV needs the newest version for this", null, null); return; } String now = m.tv.hub.optString("night"); LinearLayout l = m.panel("night", "Good night", "Sound and picture fade slowly, then the TV switches off. Tomorrow both are back to normal."); if (!now.isEmpty()) { TextView c = text(m, now, 30, true, WHITE); c.setGravity(Gravity.CENTER); l.addView(c, wide(14)); l.addView(button(m, "Stay awake", true, () -> { m.tv.night("off"); m.sheet.close(); }), wide(14)); }
+    Flow f = new Flow(m); for (int i : new int[]{15, 30, 45, 60, 90}) f.addView(chip(m, i < 60 ? i + " min" : i == 60 ? "1 hour" : "1\u00BD hours", false, () -> { m.tv.night("" + i); m.toast("Good night. The TV switches off in " + (i < 60 ? i + " minutes" : i == 60 ? "an hour" : "an hour and a half"), null, null); m.sheet.close(); })); if (m.tv.playing()) f.addView(chip(m, "After this video", true, () -> { m.tv.night("film"); m.toast("Good night. The TV switches off after this video", null, null); m.sheet.close(); })); l.addView(f, wide(18)); m.sheet.open(null);
+  }
+
+  // ---- a call pauses the TV
+  void ring() { if (!Ring.may(m)) { LinearLayout l = m.panel("ring", "Pause the TV when this phone rings?", "Android asks for a permission. Dog on Loop only learns that there is a call, never from whom."); l.addView(button(m, "Turn it on", true, () -> { m.sheet.close(); m.requestPermissions(new String[]{android.Manifest.permission.READ_PHONE_STATE}, 14); }), wide(16)); m.sheet.open(null); return; } ring(!Ring.on(m)); }
+  void ring(boolean on) { Ring.set(m, on); m.toast(on ? "The TV pauses when this phone rings" : "Calls don't pause the TV any more", null, null); m.toolsAgain(); }
+
+  // ---- YouTube on the TV
+  void tube() {
+    if (!there()) return; if (!m.tv.hub.has("tube")) { m.toast("The TV needs the newest version for this", null, null); return; } boolean on = m.tv.hub.optBoolean("tube"); LinearLayout l = m.panel("tube", on ? "YouTube is connected" : "YouTube without the interruptions", on ? "Sponsor parts are skipped. Ads are skipped as soon as YouTube allows it, and are silent until then." : "Skips sponsor parts, skips ads as soon as YouTube allows it, and mutes the rest. YouTube opens on the TV for a moment.");
+    if (on) l.addView(button(m, "Disconnect", false, () -> { m.sheet.close(); m.tv.post("/tube?off=1", s -> m.toast("YouTube is on its own again", null, null)); }), wide(16)); else l.addView(button(m, "Connect", true, () -> { m.sheet.close(); m.toast("Connecting. This takes a few seconds", null, null); m.tv.slow("/tube", s -> { if (s.equals("ok")) m.toast("YouTube is connected", null, null); else if (s.equals("code")) code(); else m.toast(s, null, null); }); }), wide(16)); if (!on) l.addView(button(m, "I have a TV code", false, this::code), wide(8)); m.sheet.open(null);
+  }
+  private void code() { LinearLayout l = m.panel("tubecode", "YouTube's TV code", "On the TV, open YouTube, then Settings, then Link with TV code"); EditText e = field(m, "12 digits"); e.setInputType(android.text.InputType.TYPE_CLASS_PHONE); e.setBackground(round(SOFT, 16)); e.setPadding(dp(16), dp(14), dp(16), dp(14)); l.addView(e, wide(16)); l.addView(button(m, "Connect", true, () -> { String c = e.getText().toString().replaceAll("\\D", ""); if (c.length() != 12) { m.toast("The code has 12 digits", null, null); return; } m.tv.slow("/tube?code=" + c, s -> { if (s.equals("ok")) m.sheet.close(); m.toast(s.equals("ok") ? "YouTube is connected" : s, null, null); }); }), wide(12)); m.sheet.open(null); }
+
   // ---- guest Wi-Fi
   void wifi() {
     if (!there()) return; String had = m.tv.hub.optString("guest"); LinearLayout l = m.panel("wifi", "Guest Wi-Fi", "Friends scan a code on the TV and are connected"); EditText n = field(m, "Name of your Wi-Fi"), p = field(m, had.isEmpty() ? "Password" : "Password, only to change it"); n.setText(had); p.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD); p.setTypeface(plain()); for (EditText e : new EditText[]{n, p}) { e.setBackground(round(SOFT, 16)); e.setPadding(dp(16), dp(14), dp(16), dp(14)); l.addView(e, wide(e == n ? 16 : 10)); } l.addView(text(m, "It's stored only on your TV. Anyone who can see the TV can scan the code while it's shown.", 13.5f, false, GREY), wide(12));

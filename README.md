@@ -2,7 +2,7 @@
 
 # Dog on Loop TV
 
-A new home screen for Android TV and Google TV. Live wallpapers, lyrics, what to watch tonight, and your phone as the remote. Free, no account, no ads, and your old home screen comes back whenever you want it.
+A new home screen for Android TV and Google TV. Live wallpapers, lyrics, what to watch tonight, one row to continue everything, YouTube without sponsor parts, and your phone as the remote. Free, no account, no ads, and your old home screen comes back whenever you want it.
 
 ![The home screen on a TV in a dark living room](logo/tv.jpg)
 
@@ -32,13 +32,16 @@ No account, no ads, and no statistics sent to us. Your name, your photos and wha
 |---|---|
 | Open-Meteo | Weather, air quality and the city search. Gets the place you chose |
 | LRCLIB | Lyrics. Gets the song, the artist and the length |
-| Cinemeta, MetaHub, WatchHub, AniList | Films, series and anime, their pictures, and which app has them |
+| Cinemeta, MetaHub, WatchHub, AniList | Films, series and anime, their pictures, also as wallpapers, and which app has them |
+| Wallhaven | The wallpaper search. Gets the words you search for |
 | OpenSubtitles, through Stremio | Subtitles. Gets the film or episode |
-| YouTube | Free episodes, trailers and searches |
+| YouTube | Free episodes, trailers and searches. Once you connect it, also what plays on this TV and where, to skip sponsors and ads |
+| SponsorBlock | Which parts of a YouTube video are sponsors. Gets four letters of a scrambled number, not the video |
+| IntroDB, AniSkip | Where an intro is, for videos sent from your phone. Get the show and the episode |
 | GamerPower | Free PC games. Gets nothing about you |
 | GitHub, jsDelivr | Updates, wallpapers, and your level if you enter a GitHub name |
 
-The phone app has a web browser. It opens the pages you go to and searches with Google. Speaking to it uses the speech recognition of your phone, which is usually Google's. The remote, your photos and your calendar (off until you turn it on) go from the phone to the TV over your own Wi-Fi.
+The phone app has a web browser. It opens the pages you go to and searches with Google. Speaking to it uses the speech recognition of your phone, which is usually Google's. The remote, your photos, your calendar and "this phone is ringing" (the last two are off until you turn them on) go from the phone to the TV over your own Wi-Fi.
 
 What the TV app is allowed to do, and why:
 
