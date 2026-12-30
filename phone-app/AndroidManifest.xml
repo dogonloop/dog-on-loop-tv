@@ -14,7 +14,6 @@
   <uses-permission android:name="android.permission.READ_CALENDAR"/>
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"/>
   <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28"/>
-  <queries><package android:name="com.whatsapp"/><package android:name="com.whatsapp.w4b"/><package android:name="com.google.android.apps.messaging"/><package android:name="com.samsung.android.messaging"/><package android:name="com.android.messaging"/><package android:name="com.instagram.android"/><package android:name="org.telegram.messenger"/><package android:name="org.thoughtcrime.securesms"/><package android:name="com.discord"/><package android:name="com.snapchat.android"/><package android:name="com.facebook.orca"/><package android:name="com.google.android.gm"/><package android:name="com.microsoft.teams"/><package android:name="com.Slack"/></queries>
   <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
   <uses-permission android:name="android.permission.READ_MEDIA_VIDEO"/>
   <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED"/>
@@ -32,7 +31,6 @@
     <service android:name=".Hear" android:exported="false" android:foregroundServiceType="mediaPlayback"/>
     <service android:name=".Screen" android:exported="false" android:foregroundServiceType="mediaProjection"/>
     <service android:name=".Daily" android:exported="true" android:permission="android.permission.BIND_JOB_SERVICE"/>
-    <service android:name=".Notes" android:exported="true" android:label="Messages on the TV" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"><intent-filter><action android:name="android.service.notification.NotificationListenerService"/></intent-filter></service>
     <service android:name=".Hold" android:exported="false" android:foregroundServiceType="mediaPlayback"/>
     <service android:name=".Tile" android:exported="true" android:label="TV remote" android:icon="@drawable/i_remote" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"><intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter></service>
   </application>
